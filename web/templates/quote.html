@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import results_table %}
+{% block title %}Quote: {{ build_name }}{% endblock %}
+{% block content %}
+<div class="quote-page">
+  <div class="actions no-print">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    {% if saved_id %}<a href="/builds/{{ saved_id }}" role="button" class="secondary">Edit build</a>{% endif %}
+  </div>
+
+  {# ------------------------------------------------------------ customer quote #}
+  <section class="customer">
+    <div class="quote-head">
+      <div>
+        <h1>{{ settings.business_name }}</h1>
+        <p>{{ settings.business_email }}</p>
+      </div>
+      <div>
+        <strong>Quote</strong>{% if saved_id %} #{{ saved_id }}{% endif %}<br>
+        Date: {{ today.strftime("%B %d, %Y") }}<br>
+        Build: {{ build_name }}
+      </div>
+    </div>
+
+    <table class="quote-lines">
+      <thead><tr><th>Item</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {% for ln in quote.lines %}
+        <tr>
+          <td>{{ ln.category }}</td>
+          <td>{{ ln.description }}</td>
+          <td class="num">{{ ln.qty }}</td>
+          <td class="num">{{ ln.unit_price | usd if ln.unit_price is not none else "price needed" }}</td>
+          <td class="num">{{ ln.line_total | usd if ln.line_total is not none else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="4" class="num">Parts subtotal</td><td class="num">{{ quote.parts_subtotal | usd }}</td></tr>
+        <tr><td colspan="4" class="num">Build labor</td><td class="num">{{ quote.labor_fee | usd }}</td></tr>
+        <tr><td colspan="4" class="num">Sales tax ({{ tax_pct }}, parts only)</td><td class="num">{{ quote.tax | usd }}</td></tr>
+        <tr><td colspan="4" class="num">Total</td><td class="num">{{ quote.total | usd }}</td></tr>
+      </tfoot>
+    </table>
+
+    {% if quote.missing_prices %}
+    <p><small>Not yet priced (excluded from the total): {{ quote.missing_prices | join("; ") }}</small></p>
+    {% endif %}
+
+    <p class="status-line {{ 'buildable' if quote.buildable else 'notbuildable' }}">
+      {{ quote.status_text }}
+      {% if quote.buildable and quote.overall_status == "WARN" %}(see notes below){% endif %}
+    </p>
+
+    {% if quote.customer_notes %}
+    <h3>Notes</h3>
+    <ul>{% for n in quote.customer_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <p><small>Prices subject to change; quote valid for {{ settings.quote_valid_days }} days.</small></p>
+  </section>
+
+  {# ------------------------------------------------------------ technician sheet #}
+  <section class="technician">
+    <h2>Technician build sheet</h2>
+    <table class="sheet-meta">
+      <tbody>
+        <tr><td>Build</td><td>{{ build_name }}{% if saved_id %} (#{{ saved_id }}){% endif %}</td>
+            <td>Overall</td><td><span class="badge {{ overall | lower }}">{{ overall }}</span></td></tr>
+        {% for label, part in [("CPU", build.cpu), ("Board", build.board), ("RAM", build.kit), ("GPU", build.gpu),
+                               ("Case", build.case), ("PSU", build.psu), ("Cooler", build.cooler)] %}
+        <tr><td>{{ label }}</td>
+            <td colspan="3">{% if part %}{{ part.brand }} {{ part.model }}{% if label == "RAM" and build.kit_qty > 1 %} × {{ build.kit_qty }}{% endif %}{% else %}(none){% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Checklist</h3>
+    <ul class="checklist">{% for step in checklist %}<li>{{ step }}</li>{% endfor %}</ul>
+
+    <h3>Rule results</h3>
+    {{ results_table(rows) }}
+    <p><small>Built ________ &nbsp; Tested ________ &nbsp; Technician ______________</small></p>
+  </section>
+</div>
+{% endblock %}

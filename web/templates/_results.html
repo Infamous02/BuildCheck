@@ -1,37 +1,5 @@
-{# HTMX partial: swapped into #results on the builder. Also included by quote.html. #}
-{% macro sources(cites) -%}
-  {%- set real = cites | rejectattr("is_sample") | list -%}
-  {%- for c in real %}
-    <div class="cite">
-      {%- set url = doc_url(c.document, c.page) -%}
-      <span class="cite-part">{{ c.part }}{% if c.field and c.extracted %} {{ c.field }}{% endif %}:</span>
-      {% if url %}<a href="{{ url }}" target="_blank">{{ c.document }}{% if c.page %} p.{{ c.page }}{% endif %}</a>
-      {% else %}{{ c.document }}{% if c.page %} p.{{ c.page }}{% endif %}{% endif %}
-      {% if c.evidence %}<q>{{ c.evidence }}</q>{% endif %}
-    </div>
-  {%- endfor %}
-  {%- if cites | selectattr("is_sample") | list %}<div class="cite sample">SAMPLE data</div>{% endif %}
-  {%- if not cites %}<span class="muted">—</span>{% endif %}
-{%- endmacro %}
-
-{% macro result_rows(rows) %}
-  {% for r, cites in rows %}
-  <tr class="row-{{ r.status | lower }}">
-    <td>{{ r.rule_id }}</td>
-    <td>{{ r.name }}</td>
-    <td><span class="badge {{ r.status | lower }}">{{ r.status }}</span></td>
-    <td>{{ r.message }}</td>
-    <td class="sources">{{ sources(cites) }}</td>
-  </tr>
-  {% endfor %}
-{% endmacro %}
-
-{% macro results_table(rows) %}
-<table class="results">
-  <thead><tr><th>Rule</th><th>Check</th><th>Status</th><th>Message</th><th>Source</th></tr></thead>
-  <tbody>{{ result_rows(rows) }}</tbody>
-</table>
-{% endmacro %}
+{# HTMX partial: swapped into #results on the builder. #}
+{% from "_macros.html" import results_table %}
 
 {% if missing is defined %}
   <article class="notice">

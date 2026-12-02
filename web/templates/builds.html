@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Saved builds{% endblock %}
+{% block content %}
+<h1>Saved builds</h1>
+<p>Status and totals are recomputed from current approved data every time this page loads.</p>
+{% if builds %}
+<table>
+  <thead><tr><th>Name</th><th>Saved</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+  <tbody>
+    {% for b in builds %}
+    <tr>
+      <td><a href="/builds/{{ b.id }}">{{ b.name or "Untitled build" }}</a></td>
+      <td>{{ b.created_at.strftime("%Y-%m-%d %H:%M") if b.created_at else "" }}</td>
+      <td>
+        {% if b.overall %}<span class="badge {{ b.overall | lower }}">{{ b.overall }}</span>
+        {% else %}<span class="muted" title="{{ b.problem }}">can't check: {{ b.problem }}</span>{% endif %}
+      </td>
+      <td class="num">{{ b.total | usd if b.total is not none else "" }}</td>
+      <td><a href="/builds/{{ b.id }}">Open</a> · <a href="/builds/{{ b.id }}/quote">Quote</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No saved builds yet. <a href="/">Make one in the builder.</a></p>
+{% endif %}
+{% endblock %}

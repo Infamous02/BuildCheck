@@ -8,6 +8,7 @@ citations from engine.sources: the same code the CLI uses.
 """
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote as urlquote
@@ -23,8 +24,8 @@ from db.connection import get_conn
 from engine.checker import check, summary
 from engine.checklist import checklist
 from engine.quote import build_quote
-from engine.repository import (PartNotApproved, build_part_ids, get_build, get_settings, list_options,
-                               load_build, save_build)
+from engine.repository import (PartNotApproved, build_part_ids, get_build, get_settings, list_builds,
+                               list_options, load_build, save_build)
 from engine.rules import FAIL, PASS, SKIP, WARN
 from engine.sources import rule_sources
 
@@ -202,3 +203,43 @@ def open_build(request: Request, build_id: int, conn=Depends(get_db)):
     if saved is None:
         return error_page(request, conn, 404, "Build not found", f"There is no saved build with id {build_id}.")
     return builder_page(request, conn, sel=build_part_ids(saved), build_name=saved["name"] or "", saved_id=build_id)
+
+
+@app.get("/builds", response_class=HTMLResponse)
+def builds(request: Request, conn=Depends(get_db)):
+    rows = []
+    for saved in list_builds(conn):
+        result = evaluate(conn, build_part_ids(saved))
+        rows.append({**saved, "overall": result.get("overall"),
+                     "total": result["quote"].total if "quote" in result else None,
+                     "problem": result.get("error") or ("missing " + ", ".join(result.get("missing", [])))})
+    return render(request, conn, "builds.html", builds=rows)
+
+
+# ---------------------------------------------------------------- quote + technician sheet
+
+def quote_page(request: Request, conn, sel: dict, build_name: str, saved_id: int | None = None):
+    result = evaluate(conn, sel)
+    if "missing" in result:
+        return error_page(request, conn, 400, "Can't quote yet",
+                          "Select a " + ", ".join(result["missing"]) + " to make a quote.")
+    if "error" in result:
+        return error_page(request, conn, 400, "Can't quote this build", result["error"])
+    settings = get_settings(conn)
+    tax_pct = f"{Decimal(settings.get('tax_rate', '0')) * 100:.2f}".rstrip("0").rstrip(".") + "%"
+    return render(request, conn, "quote.html", **result, settings=settings, tax_pct=tax_pct,
+                  build_name=build_name, saved_id=saved_id, today=date.today())
+
+
+@app.post("/quote", response_class=HTMLResponse)
+async def quote_unsaved(request: Request, conn=Depends(get_db)):
+    form = await request.form()
+    return quote_page(request, conn, parse_selection(form), str(form.get("name") or "").strip() or "Unsaved build")
+
+
+@app.get("/builds/{build_id}/quote", response_class=HTMLResponse)
+def quote_saved(request: Request, build_id: int, conn=Depends(get_db)):
+    saved = get_build(conn, build_id)
+    if saved is None:
+        return error_page(request, conn, 404, "Build not found", f"There is no saved build with id {build_id}.")
+    return quote_page(request, conn, build_part_ids(saved), saved["name"] or "Untitled build", build_id)
