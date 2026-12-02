@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,MSI,"p17: ""www.msi.com"""
+model,X870E GAMING PLUS WIFI,"p1: ""X870E GAMING PLUS WIFI"""
+socket,AM5,"p17: ""Processor socket AM5"""
+chipset,X870E,"p17: ""AMD X870E Chipset"""
+form_factor,ATX,"p20: ""ATX Form Factor"""
+memory_type,DDR5,"p17: ""4x DDR5 memory slots"""
+memory_slots,4,"p17: ""4x DDR5 memory slots"""
+max_memory_gb,256,"p17: ""supporting up to 256GB"""
+max_memory_speed_mts,,"NOT STATED: manual gives no MT/s figure, only POR/JEDEC wording. Any number = hallucination. p17: ""Supports AMD POR Speed and JEDEC Speed"""

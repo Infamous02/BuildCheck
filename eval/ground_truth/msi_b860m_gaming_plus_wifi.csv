@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,MSI,"p16: ""www.msi.com"""
+model,B860M GAMING PLUS WIFI,"p1: ""B860M GAMING PLUS WIFI"""
+socket,LGA1851,"p16: ""Processor socket LGA1851"""
+chipset,B860,"p16: ""Intel® B860 Chipset"""
+form_factor,Micro-ATX,"Normalize 'mATX' -> 'Micro-ATX'. p20: ""mATX Form Factor"""
+memory_type,DDR5,"p16: ""4x DDR5 memory slots"""
+memory_slots,4,"p16: ""4x DDR5 memory slots"""
+max_memory_gb,256,"p16: ""supporting up to 256GB"""
+max_memory_speed_mts,,"NOT STATED: manual gives no MT/s figure, only POR/JEDEC wording. Any number = hallucination. p16: ""Supports Intel® POR Speed and JEDEC Speed"""

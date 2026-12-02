@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,Gigabyte,"p7: ""Go to GIGABYTE"""
+model,B650M AORUS PRO AX,"AMBIGUOUS: one manual for 4 boards (PRO AX / PRO / ELITE AX / ELITE). Target per manuals.csv is PRO AX; review should confirm SKU. p1: ""B650M AORUS PRO AX"""
+socket,AM5,"p7: ""AMD Socket AM5, support for:"""
+chipset,B650,"Label and value separated by a hidden \x8a bullet glyph. p7: ""AMD B650"""
+form_factor,Micro-ATX,"p9: ""Micro ATX Form Factor; 24.4cm x 24.4cm"""
+memory_type,DDR5,"p7: ""Support for DDR5 5200/4800/4400 MT/s memory modules"""
+memory_slots,4,"p7: ""4 x DDR5 DIMM sockets supporting up to 192 GB"""
+max_memory_gb,192,"p7: ""4 x DDR5 DIMM sockets supporting up to 192 GB"""
+max_memory_speed_mts,5200,"p7: ""Support for DDR5 5200/4800/4400 MT/s memory modules"""

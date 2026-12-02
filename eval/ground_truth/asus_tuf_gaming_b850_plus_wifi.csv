@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,ASUS,"p9: ""https://www.asus.com/support/download-center/"""
+model,TUF GAMING B850-PLUS WIFI,"p9: ""TUF GAMING B850-PLUS WIFI specifications summary"""
+socket,AM5,"p9: ""AMD Socket AM5 for AMD Ryzen™ 9000 & 8000 & 7000 Series Desktop"""
+chipset,B850,"p9: ""AMD B850 Chipset"""
+form_factor,ATX,"p13: ""ATX Form Factor"""
+memory_type,DDR5,"p9: ""4 x DIMM slots, max. 192GB, DDR5"""
+memory_slots,4,"p9: ""4 x DIMM slots, max. 192GB, DDR5"""
+max_memory_gb,192,"p9: ""4 x DIMM slots, max. 192GB, DDR5"""
+max_memory_speed_mts,8000,"AMBIGUOUS: OC ceiling only (stated for all three Ryzen series), so the record should go to review. p9: ""Supports up to 8000+MT/s (OC)"""

@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,ASRock,"p5: ""ASRock B650M Pro RS WiFi / B650M Pro RS"""
+model,B650M Pro RS WiFi,"Manual also covers B650M Pro RS (non-WiFi). p5: ""ASRock B650M Pro RS WiFi / B650M Pro RS"""
+socket,AM5,"p6: ""Supports AMD Socket AM5"""
+chipset,B650,"p6: ""AMD B650"""
+form_factor,Micro-ATX,"p6: ""Micro ATX Form Factor"""
+memory_type,DDR5,"p6: ""4 x DDR5 DIMM Slots"""
+memory_slots,4,"p6: ""4 x DDR5 DIMM Slots"""
+max_memory_gb,192,"p6: ""Max. capacity of system memory: 192GB"""
+max_memory_speed_mts,7200,"AMBIGUOUS: OC ceiling only; no stock speed stated, so the record should go to review. p6: ""7200+(OC)"""

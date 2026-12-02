@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,Gigabyte,"p8: ""Go to GIGABYTE"""
+model,B650 AORUS ELITE AX,"Manual also covers B650 AORUS ELITE (non-AX). p1: ""B650 AORUS ELITE AX"""
+socket,AM5,"p8: ""AMD Socket AM5, support for:"""
+chipset,B650,"No word 'Chipset' after the code; label and value separated by a hidden \x8a bullet glyph. p8: ""AMD B650"""
+form_factor,ATX,"p11: ""ATX Form Factor; 30.5cm x 24.4cm"""
+memory_type,DDR5,"p8: ""Support for DDR5 5200/4800/4400 MT/s memory modules"""
+memory_slots,4,"p8: ""4 x DDR5 DIMM sockets supporting up to 256 GB"""
+max_memory_gb,256,"p8: ""4 x DDR5 DIMM sockets supporting up to 256 GB"""
+max_memory_speed_mts,5200,"Only stock speeds listed; no OC figure in this manual. p8: ""Support for DDR5 5200/4800/4400 MT/s memory modules"""

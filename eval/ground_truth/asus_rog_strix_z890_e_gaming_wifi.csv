@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,ASUS,"p8: ""https://www.asus.com/support/download-center/"""
+model,ROG STRIX Z890-E GAMING WIFI,"p8: ""ROG STRIX Z890-E GAMING WIFI"""
+socket,LGA1851,"p8: ""Intel® Socket LGA1851 for Intel® Core™ Ultra Processors (Series 2)"""
+chipset,Z890,"p8: ""Chipset Intel® Z890"""
+form_factor,ATX,"p12: ""ATX Form Factor"""
+memory_type,DDR5,"p8: ""4 x DIMM slots, max. 192GB, DDR5"""
+memory_slots,4,"p8: ""4 x DIMM slots, max. 192GB, DDR5"""
+max_memory_gb,192,"p8: ""4 x DIMM slots, max. 192GB, DDR5"""
+max_memory_speed_mts,9200,"AMBIGUOUS: OC ceiling only; no stock speed, so the record should go to review. p8: ""Support up to 9200+MT/s (OC)"""

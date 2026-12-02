@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,Gigabyte,"p7: ""Go to GIGABYTE"""
+model,Z890 EAGLE WIFI7 PLUS|Z890 EAGLE WIFI7 P|Z890 EAGLE WIFI7,"Cover lists 3 variants (WIFI7 PLUS / WIFI7 P / EAGLE PLUS); all share these 9 values. p1: ""Z890 EAGLE WIFI7 PLUS"""
+socket,LGA1851,"p7: ""LGA1851 socket: Support for Intel® Core™ Ultra Processors"""
+chipset,Z890,"p7: ""Intel® Z890 Express Chipset"""
+form_factor,ATX,"p9: ""ATX Form Factor; 30.5cm x 24.4cm"""
+memory_type,DDR5,"p7: ""Support for DDR5 7200/6400/5600 MT/s memory modules"""
+memory_slots,4,"p7: ""4 x DDR5 DIMM sockets supporting up to 256 GB"""
+max_memory_gb,256,"p7: ""4 x DDR5 DIMM sockets supporting up to 256 GB"""
+max_memory_speed_mts,7200,"Stock speeds listed; 7200 is the highest. p7: ""Support for DDR5 7200/6400/5600 MT/s memory modules"""

@@ -1,10 +1,10 @@
 field,expected_value,notes
-manufacturer,,
-model,,
-socket,,
-chipset,,
-form_factor,,
-memory_type,,
-memory_slots,,
-max_memory_gb,,
-max_memory_speed_mts,,
+manufacturer,ASRock,"p5: ""ASRock Z890 Pro RS motherboard"""
+model,Z890 Pro RS,"p5: ""ASRock Z890 Pro RS motherboard"""
+socket,LGA1851,"Normalize 'LGA1851RL-ILM' -> 'LGA1851'. p6: ""(LGA1851RL-ILM)"""
+chipset,Z890,"p6: ""Intel® Z890"""
+form_factor,ATX,"p6: ""ATX Form Factor"""
+memory_type,DDR5,"p6: ""4 x DDR5 DIMM Slots"""
+memory_slots,4,"p6: ""4 x DDR5 DIMM Slots"""
+max_memory_gb,256,"p6: ""Max. capacity of system memory: 256GB"""
+max_memory_speed_mts,9066,"AMBIGUOUS: Only an overclocked ceiling is given, no stock speed. Scored as 9066 (the highest figure printed), but it is an OC ceiling, so the record should go to review. p6: ""9066+(OC)"""
