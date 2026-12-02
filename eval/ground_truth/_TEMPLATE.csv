@@ -1,0 +1,10 @@
+field,expected_value,notes
+manufacturer,,
+model,,
+socket,,
+chipset,,
+form_factor,,
+memory_type,,
+memory_slots,,
+max_memory_gb,,
+max_memory_speed_mts,,

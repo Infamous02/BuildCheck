@@ -5,3 +5,7 @@ __pycache__/
 parsed/
 data/raw/data/raw/
 .env
+
+# eval reports are generated
+eval/results/*
+!eval/results/.gitkeep

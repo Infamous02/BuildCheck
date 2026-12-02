@@ -1,0 +1,15 @@
+# One row per manual in data/raw/. Fill in difficulty_notes yourself, e.g.:
+#   multi-SKU manual; board revision differences; QVL spans pages;
+#   conditional M.2/SATA lane sharing; scanned; spec table split across columns
+# Lines starting with # are ignored.
+manual_id,brand,model,pdf_path,ground_truth_csv,difficulty_notes
+gigabyte_z890_eagle_wifi7,Gigabyte,Z890 EAGLE WIFI7,data/raw/gig_z890.pdf,eval/ground_truth/gigabyte_z890_eagle_wifi7.csv,
+msi_x870e_gaming_plus_wifi,MSI,X870E GAMING PLUS WIFI,data/raw/X870E.pdf,eval/ground_truth/msi_x870e_gaming_plus_wifi.csv,
+msi_mag_x870e_tomahawk_max_wifi,MSI,MAG X870E TOMAHAWK MAX WIFI,data/raw/msi_mag.pdf,eval/ground_truth/msi_mag_x870e_tomahawk_max_wifi.csv,
+msi_b860m_gaming_plus_wifi,MSI,B860M GAMING PLUS WIFI,data/raw/B860MGAMINGPLUSWIFI_English.pdf,eval/ground_truth/msi_b860m_gaming_plus_wifi.csv,
+asus_rog_strix_z890_e_gaming_wifi,ASUS,ROG STRIX Z890-E GAMING WIFI,data/raw/asus_rog_strix_z890_e_gaming_wifi.pdf,eval/ground_truth/asus_rog_strix_z890_e_gaming_wifi.csv,
+asus_tuf_gaming_b850_plus_wifi,ASUS,TUF GAMING B850-PLUS WIFI,data/raw/asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,eval/ground_truth/asus_tuf_gaming_b850_plus_wifi.csv,
+asrock_z890_pro_rs,ASRock,Z890 Pro RS,data/raw/asrock_z890_pro_rs.pdf,eval/ground_truth/asrock_z890_pro_rs.csv,
+asrock_b650m_pro_rs_wifi,ASRock,B650M Pro RS WiFi,data/raw/B650M Pro RS WiFi.pdf,eval/ground_truth/asrock_b650m_pro_rs_wifi.csv,
+gigabyte_b650_aorus_elite_ax,Gigabyte,B650 AORUS ELITE AX,data/raw/0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,eval/ground_truth/gigabyte_b650_aorus_elite_ax.csv,
+gigabyte_b650m_aorus_pro_ax,Gigabyte,B650M AORUS PRO AX,data/raw/17517568_1700555425.pdf,eval/ground_truth/gigabyte_b650m_aorus_pro_ax.csv,
