@@ -3,3 +3,4 @@ id,brand,model,source_url,review_status,price_usd,mem_type,speed,modules,gb_per_
 2,Sample,DDR5-7200 2x24GB,SAMPLE,approved,190.00,DDR5,7200 MT/s,2,24,DIMM
 3,Sample,DDR4-3200 2x16GB,SAMPLE,approved,70.00,DDR4,3200MHz,2,16,DIMM
 4,Sample,DDR5-6400 4x32GB,SAMPLE,approved,420.00,DDR5,6400,4,32,DIMM
+5,Sample,DDR5-5600 2x32GB,SAMPLE,approved,150.00,DDR5,5600,2,32,DIMM
