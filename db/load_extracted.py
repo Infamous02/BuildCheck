@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from psycopg.types.json import Jsonb
@@ -118,6 +119,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Load staged extraction output as needs_review records.")
     ap.add_argument("files", type=Path, nargs="*", help=f"staged JSON files (default: {STAGED_DIR}/*.json)")
     args = ap.parse_args()
+    sys.stdout.reconfigure(errors="replace")       # manuals contain characters cp1252 consoles can't show
     files = args.files or sorted(STAGED_DIR.glob("*.json"))
     if not files:
         raise SystemExit(f"No staged files found in {STAGED_DIR}")

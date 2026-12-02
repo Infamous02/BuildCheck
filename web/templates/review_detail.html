@@ -54,7 +54,7 @@
             {% if eurl %}<a href="{{ eurl }}" target="_blank">p.{{ ev.page }}</a>{% else %}p.{{ ev.page }}{% endif %}
             {% if ev.evidence %}<q>{{ ev.evidence }}</q>{% endif %}
             {% if ev.confidence is not none and ev.confidence < 1 %}<br>confidence {{ "%.2f" | format(ev.confidence) }}{% endif %}
-          {% elif extracted %}<span class="muted">not extracted: fill in from the manual</span>{% endif %}
+          {% elif extracted and col.name not in ("source_url", "price_usd") %}<span class="muted">not extracted: fill in from the manual</span>{% endif %}
         </td>
       </tr>
     {% endfor %}

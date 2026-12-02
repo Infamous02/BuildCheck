@@ -169,8 +169,9 @@ and reload every table.
 
 ## Demo flow
 
-1. **Extract and load.** `py -m ingest.extract data/parsed/msi_board.json`, then
-   `py -m db.load_extracted data/staged/msi_board.json`. The board shows up under **Review (N)** with a ⚑.
+1. **Extract and load.** Start LM Studio, run `py -m ingest.extract data/parsed/msi_board.json --notes`, then
+   `py -m db.load_extracted data/staged/msi_board.json`. The board shows up under **Review (N)** with a ⚑,
+   and its notes (CUDIMM bypass mode only, PCIe/M.2 speeds that depend on the CPU series) are highlighted.
 2. **Review.** Open it. The notes box says the max memory speed wasn't found (the MSI manual doesn't
    state one). Check socket/chipset/slots against page 17 using the evidence quotes, fill in
    `shipped_bios` and `bios_flashback`, add a supported AM5 CPU, then **Approve**.

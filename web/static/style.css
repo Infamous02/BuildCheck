@@ -62,7 +62,16 @@ td.sources { min-width: 12rem; }
   body { font-size: 10.5pt; background: #fff; color: #000; }
   main.container { max-width: none; padding: 0; }
   table { font-size: 9pt; }
-  table.results { font-size: 8pt; }
+  table.results { font-size: 7.5pt; }
+  table.results th, table.results td, .sheet-meta td { padding: 1.5pt 4pt; }
+  .cite, .cite.sample { font-size: 7pt; margin-bottom: 0; }
+  .cite q { display: none; }            /* document + page stay; the quote is on screen */
+  .quote-page h2 { margin: 0 0 6pt; }
+  .quote-page h3 { margin: 8pt 0 4pt; font-size: 11pt; }
+  .checklist li { margin-bottom: 1pt; }
+  .technician h2 { font-size: 16pt; }
+  .technician .checklist, .sheet-meta { font-size: 9pt; }
+  .sheet-meta { margin-bottom: 4pt; }
   a { color: #000; text-decoration: none; }
   .technician { break-before: page; }
   details { display: block; }
