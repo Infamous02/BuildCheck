@@ -1,5 +1,6 @@
-id,brand,model,source_url,review_status,price_usd,cooler_type,height_mm,radiator_mm,sockets
-1,Sample,Tower air cooler 155mm,SAMPLE,approved,40.00,air,155,,"{LGA1851,LGA1700,AM5,AM4}"
-2,Sample,Low-profile air cooler 47mm,SAMPLE,approved,30.00,air,47,,"{LGA1851,LGA1700,AM5,AM4}"
-3,Sample,360mm AIO,SAMPLE,approved,150.00,aio,,360,"{LGA1851,LGA1700,AM5,AM4}"
-4,Sample,240mm AIO (AMD only),SAMPLE,approved,,aio,,240,"{AM5,AM4}"
+id,brand,model,source_url,price_usd,cooler_type,height_mm,radiator_mm,sockets,extraction_notes
+1,Thermalright,Peerless Assassin 120 SE,https://www.thermalright.com/,34.90,air,155,,"{LGA1851,LGA1700,AM5,AM4}",
+2,Noctua,NH-D15 G2,https://noctua.at/en/nh-d15-g2,149.95,air,168,,"{LGA1851,LGA1700,AM5,AM4}",
+3,ARCTIC,Liquid Freezer III Pro 360,https://www.arctic.de/en/,99.99,aio,,360,"{LGA1851,LGA1700,AM5,AM4}",
+4,Noctua,NH-L9a-AM5,https://noctua.at/en/nh-l9a-am5,,air,37,,{AM5},Left unpriced on purpose so the quote's 'price needed' handling can be demoed; fill in from the supplier.
+5,ARCTIC,Liquid Freezer III Pro 280,https://www.arctic.de/en/,84.99,aio,,280,"{LGA1851,LGA1700,AM5,AM4}",

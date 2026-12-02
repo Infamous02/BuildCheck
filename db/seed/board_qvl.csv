@@ -1,9 +1,25 @@
-board_id,kit_id,source_url,review_status
-1,1,SAMPLE,approved
-1,4,SAMPLE,approved
-2,1,SAMPLE,approved
-3,1,SAMPLE,approved
-3,4,SAMPLE,approved
-4,1,SAMPLE,approved
-5,3,SAMPLE,approved
-3,5,SAMPLE,approved
+board_id,kit_id,source_url,review_status,extraction_notes
+1,2,gig_z890.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+1,4,gig_z890.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+2,2,B860MGAMINGPLUSWIFI_English.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+2,4,B860MGAMINGPLUSWIFI_English.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+6,2,asrock_z890_pro_rs.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+6,4,asrock_z890_pro_rs.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+7,2,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+7,4,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+3,1,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+3,4,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+3,6,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+4,1,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+4,4,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+4,6,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+8,1,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+8,4,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+8,6,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+9,1,17517568_1700555425.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+9,4,17517568_1700555425.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+9,6,17517568_1700555425.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+10,1,B650M Pro RS WiFi.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+10,4,B650M Pro RS WiFi.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+10,6,B650M Pro RS WiFi.pdf,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.
+5,3,https://us.msi.com/Motherboard/MAG-B550-TOMAHAWK/Specification,approved,Popular kit for this platform; spot-check it on the board's current memory QVL.

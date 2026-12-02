@@ -323,6 +323,6 @@ def test_seed_and_check_against_database():
         counts = load_seed(conn)
         assert counts["cpus"] > 0 and counts["motherboards"] > 0 and counts["builds"] > 0
         assert summary(check(load_saved_build(conn, 1))) == PASS
-        # Sample CPU 6 is needs_review, so it must not be usable in a check.
+        # CPU 6 (Ryzen 5 9600) is needs_review, so it must not be usable in a check.
         with pytest.raises(PartNotApproved):
             load_build(conn, cpu=6, board=3, kit=1, case=1, psu=1)

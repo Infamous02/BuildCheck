@@ -1,30 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Review queue{% endblock %}
 {% block content %}
-<hgroup>
+<div class="page-head">
+  <span class="eyebrow">Data quality</span>
   <h1>Review queue</h1>
   <p>Extracted records wait here until a person checks them against the manual. Only approved records appear in the builder.</p>
-</hgroup>
+</div>
 {% if items %}
+<div class="table-wrap">
 <table>
   <thead><tr><th></th><th>Table</th><th>Record</th><th>Source document</th><th>Created</th></tr></thead>
   <tbody>
     {% for i in items %}
     <tr>
-      <td>{% if i.notes %}<span class="flag" title="Has extraction notes">⚑</span>{% endif %}</td>
-      <td>{{ i.table }}</td>
-      <td><a href="/review/{{ i.table }}/{{ i.key }}">{{ i.label }}</a></td>
+      <td style="width:2rem">{% if i.notes %}<span class="flag" title="Has extraction notes">⚑</span>{% endif %}</td>
+      <td><code>{{ i.table }}</code></td>
+      <td><a class="build-name" href="/review/{{ i.table }}/{{ i.key }}">{{ i.label }}</a></td>
       <td>
         {% set url = doc_url(i.source_url) %}
-        {% if url %}<a href="{{ url }}" target="_blank">{{ i.source_url }}</a>{% else %}{{ i.source_url or "—" }}{% endif %}
+        {% if url %}<a href="{{ url }}" target="_blank" rel="noopener" title="{{ i.source_url }}">{{ i.source_url | short_doc }}</a>{% else %}{{ i.source_url or "—" }}{% endif %}
       </td>
-      <td>{{ i.created_at.strftime("%Y-%m-%d %H:%M") if i.created_at else "" }}</td>
+      <td class="muted">{{ i.created_at.strftime("%b %d, %Y · %H:%M") if i.created_at else "" }}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
-<p><small>⚑ = extraction notes to read first (conditional specs, low-confidence or missing fields).</small></p>
+</div>
+<p class="muted" style="margin-top:.8rem"><small>⚑ = extraction notes to read first (conditional specs, low-confidence or missing fields).</small></p>
 {% else %}
-<article class="notice">Nothing to review. Load extraction output with <code>py -m db.load_extracted</code>.</article>
+<div class="card empty-state">
+  <h2>Nothing to review</h2>
+  <p>Load extraction output with <code>py -m db.load_extracted</code> and it will show up here.</p>
+</div>
 {% endif %}
 {% endblock %}

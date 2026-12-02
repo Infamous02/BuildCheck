@@ -1,34 +1,65 @@
 {# HTMX partial: swapped into #results on the builder. #}
-{% from "_macros.html" import results_table %}
+{% from "_macros.html" import result_cards, icon %}
 
 {% if missing is defined %}
-  <article class="notice">
-    Select a CPU, motherboard, RAM, case and PSU to run checks.
-    <br><small>Still needed: {{ missing | join(", ") }}</small>
-  </article>
-  <p class="total">Running total: <strong>{{ running_total | usd }}</strong></p>
+  {% set picked = 5 - (missing | length) %}
+  <div class="card empty-state">
+    <div class="glyph">{{ icon("shield") }}</div>
+    <h2>{{ "Start your build" if picked == 0 else "Keep going" }}</h2>
+    <p>Select a CPU, motherboard, RAM, case and PSU to run checks.</p>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ picked }}"><span style="width: {{ picked * 20 }}%"></span></div>
+    <p><small>{{ picked }} of 5 required parts selected</small></p>
+    <div class="missing-tags">{% for m in missing %}<span>{{ m }}</span>{% endfor %}</div>
+    {% if running_total %}<p style="margin-top:1.1rem">Running total: <strong>{{ running_total | usd }}</strong></p>{% endif %}
+  </div>
 {% elif error is defined %}
-  <article class="error-box">{{ error }}</article>
+  <div class="error-box">{{ error }}</div>
 {% else %}
-  <div class="overall">
-    <span class="badge big {{ overall | lower }}">{{ overall }}</span>
-    <span>
-      {% if overall == "PASS" %}Compatible
-      {% elif overall == "WARN" %}Compatible with warnings
-      {% else %}Not compatible{% endif %}
-      · {{ problems | selectattr("0.status", "equalto", "FAIL") | list | length }} fail,
-      {{ problems | selectattr("0.status", "equalto", "WARN") | list | length }} warn,
-      {{ others | length }} pass/skip
-    </span>
-    <span class="total">Parts: <strong>{{ running_total | usd }}</strong>
-      {% if quote.missing_prices %}<small>({{ quote.missing_prices | length }} without price)</small>{% endif %}
-    </span>
+  {% set n_fail = problems | selectattr("0.status", "equalto", "FAIL") | list | length %}
+  {% set n_warn = problems | selectattr("0.status", "equalto", "WARN") | list | length %}
+  <div class="card">
+    <div class="summary">
+      <div class="verdict {{ overall | lower }}">{{ icon("check" if overall == "PASS" else ("alert" if overall == "WARN" else "x")) }}</div>
+      <div>
+        <h2><span class="badge big {{ overall | lower }}">{{ overall }}</span>
+          {% if overall == "PASS" %}Compatible{% elif overall == "WARN" %}Compatible with warnings{% else %}Not compatible{% endif %}</h2>
+        <div class="chips">
+          <span class="chip fail">{{ n_fail }} fail</span>
+          <span class="chip warn">{{ n_warn }} warn</span>
+          <span class="chip pass">{{ others | length }} pass/skip</span>
+        </div>
+      </div>
+      <div class="price">
+        <div class="label">Parts</div>
+        <div class="amount">{{ running_total | usd }}</div>
+        {% if quote.missing_prices %}<small>{{ quote.missing_prices | length }} without price</small>{% endif %}
+      </div>
+    </div>
   </div>
 
-  {% if problems %}{{ results_table(problems) }}{% else %}<p>All checks passed.</p>{% endif %}
+  <div class="card">
+    <div class="card-title"><h3>{{ "Issues to resolve" if problems else "Compatibility checks" }}</h3></div>
+    {% if problems %}{{ result_cards(problems) }}
+    {% else %}<div class="all-clear">{{ icon("check") }} All checks passed. This build is ready to quote.</div>{% endif %}
 
-  <details>
-    <summary>Show all checks ({{ others | length }} passed or skipped)</summary>
-    {{ results_table(others) }}
-  </details>
+    <details class="all-checks">
+      <summary>Show all checks ({{ others | length }} passed or skipped)</summary>
+      {{ result_cards(others) }}
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>Parts list</h3></div>
+    <table class="parts-list">
+      <tbody>
+      {% for ln in quote.lines %}
+        <tr>
+          <td class="cat">{{ ln.category }}</td>
+          <td>{{ ln.description }}{% if ln.qty > 1 %} <span class="muted">× {{ ln.qty }}</span>{% endif %}</td>
+          <td class="num">{% if ln.line_total is not none %}{{ ln.line_total | usd }}{% else %}<span class="price-needed">price needed</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% endif %}

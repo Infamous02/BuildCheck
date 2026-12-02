@@ -42,14 +42,14 @@ def test_settings_and_prices_loaded(conn):
     from engine.repository import get_part, get_settings
     s = get_settings(conn)
     assert s["business_name"] == "Twin Creek Digital" and s["quote_valid_days"] == "7"
-    assert str(get_part(conn, "cpus", 1).price_usd) == "400.00"
+    assert str(get_part(conn, "cpus", 1).price_usd) == "549.99"
     assert get_part(conn, "coolers", 4).price_usd is None
 
 
 def test_save_get_and_list_builds(conn):
     from engine.checker import check, summary
     from engine.repository import get_build, list_builds, load_saved_build, save_build
-    ids = dict(cpu=1, board=1, kit=1, kit_qty=2, gpu=None, case=1, psu=2, cooler=None)
+    ids = dict(cpu=1, board=1, kit=2, kit_qty=2, gpu=None, case=4, psu=1, cooler=None)
     new_id = save_build(conn, "Test build", ids)
     saved = get_build(conn, new_id)
     assert saved["name"] == "Test build" and saved["created_at"] is not None

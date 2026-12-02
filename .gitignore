@@ -9,3 +9,6 @@ data/raw/data/raw/
 # eval reports are generated
 eval/results/*
 !eval/results/.gitkeep
+
+# local database backups
+backups/

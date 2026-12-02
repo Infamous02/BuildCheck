@@ -1,7 +1,12 @@
-id,brand,model,source_url,review_status,price_usd,socket,tdp_w,has_igpu,mem_type,max_mem_speed
-1,Sample,LGA1851 125W CPU with iGPU,SAMPLE,approved,400.00,LGA1851,125,true,DDR5,6400
-2,Sample,LGA1851 65W CPU no iGPU,SAMPLE,approved,230.00,lga 1851,65,false,DDR5,5600
-3,Sample,AM5 120W CPU with iGPU,SAMPLE,approved,250.00,AM5,120,true,DDR5,5600
-4,Sample,AM5 170W CPU with iGPU (newer gen),SAMPLE,approved,550.00,am5,170,true,DDR5,5600
-5,Sample,AM4 65W CPU no iGPU,SAMPLE,approved,130.00,AM4,65,false,DDR4,3200
-6,Sample,AM5 CPU awaiting review,SAMPLE,needs_review,300.00,AM5,105,true,DDR5,5600
+id,brand,model,source_url,review_status,price_usd,socket,tdp_w,has_igpu,mem_type,max_mem_speed,extraction_notes
+1,Intel,Core Ultra 9 285K,https://www.intel.com/content/www/us/en/search.html?ws=text#q=Core%20Ultra%209%20285K,approved,549.99,LGA1851,125,true,DDR5,6400,
+2,Intel,Core Ultra 7 265K,https://www.intel.com/content/www/us/en/search.html?ws=text#q=Core%20Ultra%207%20265K,approved,279.99,LGA1851,125,true,DDR5,6400,
+3,AMD,Ryzen 7 9800X3D,https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html,approved,479.00,AM5,120,true,DDR5,5600,
+4,AMD,Ryzen 9 9950X,https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html,approved,549.00,AM5,170,true,DDR5,5600,
+5,AMD,Ryzen 5 5600X,https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5600x.html,approved,129.00,AM4,65,false,DDR4,3200,
+6,AMD,Ryzen 5 9600,https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600.html,needs_review,179.00,AM5,65,true,DDR5,5600,"Hand-entered from AMD's product page; confirm TDP, iGPU and price before approving."
+7,Intel,Core Ultra 7 265KF,https://www.intel.com/content/www/us/en/search.html?ws=text#q=Core%20Ultra%207%20265KF,approved,259.99,LGA1851,125,false,DDR5,6400,
+8,Intel,Core Ultra 5 245K,https://www.intel.com/content/www/us/en/search.html?ws=text#q=Core%20Ultra%205%20245K,approved,229.99,LGA1851,125,true,DDR5,6400,
+9,AMD,Ryzen 7 7800X3D,https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html,approved,379.00,AM5,120,true,DDR5,5200,
+10,AMD,Ryzen 5 9600X,https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600x.html,approved,199.00,AM5,65,true,DDR5,5600,
+11,AMD,Ryzen 5 7600X,https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600x.html,approved,179.00,AM5,105,true,DDR5,5200,

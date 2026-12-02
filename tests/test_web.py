@@ -17,8 +17,10 @@ except ImportError:
 
 pytestmark = pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="set TEST_DATABASE_URL to run")
 
-GOOD = dict(cpu=1, board=1, kit=1, kit_qty=1, gpu=1, case=1, psu=2, cooler=1)
-WRONG_SOCKET = {**GOOD, "cpu": 3}
+# Ids refer to db/seed/*.csv: Core Ultra 9 285K, Gigabyte Z890 EAGLE WIFI7, Corsair DDR5-6400, RTX 5080 FE,
+# Corsair 4000D Airflow, RM850x, Liquid Freezer III Pro 360.
+GOOD = dict(cpu=1, board=1, kit=2, kit_qty=1, gpu=2, case=4, psu=1, cooler=3)
+WRONG_SOCKET = {**GOOD, "cpu": 3}                         # Ryzen 7 9800X3D (AM5)
 
 
 @pytest.fixture(scope="module")
@@ -56,15 +58,15 @@ def demo_id(client, prefix: str) -> str:
 def test_builder_page_lists_only_approved_parts(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert "Build a PC" in r.text and "Sample Z890 ATX board" in r.text
-    assert "AM5 CPU awaiting review" not in r.text            # cpus id 6 is needs_review
+    assert "Build a PC" in r.text and "Gigabyte Z890 EAGLE WIFI7" in r.text
+    assert not re.search(r"Ryzen 5 9600(?!X)", r.text)      # cpus id 6 is needs_review
     assert "Review <span class=\"count\">" in r.text
 
 
 def test_check_known_good_build(client):
     r = client.post("/check", data=GOOD)
     assert r.status_code == 200 and overall(r.text) == "PASS"
-    assert "Show all checks" in r.text and "SAMPLE data" in r.text
+    assert "Show all checks" in r.text and "gig_z890.pdf p.7" in r.text      # board socket cited from the manual
 
 
 def test_check_known_fail_build(client):
@@ -78,13 +80,13 @@ def test_check_partial_selection_prompts_instead_of_erroring(client):
     r = client.post("/check", data={"cpu": "1", "kit_qty": "1"})
     assert r.status_code == 200
     assert "Select a CPU, motherboard, RAM, case and PSU to run checks" in r.text
-    assert "$400.00" in r.text                                 # running total of what's picked
+    assert "$549.99" in r.text                                 # running total of what's picked
 
 
 def test_saved_builds_list_and_reopen(client):
     r = client.get("/builds")
     assert r.status_code == 200
-    for name in ("Demo 1", "Demo 2", "Demo 3", "Demo 4", "Demo 5"):
+    for name in ("Demo 1", "Demo 2", "Demo 3", "Demo 4", "Demo 5", "Demo 6", "Demo 7"):
         assert name in r.text
     page = client.get(f"/builds/{demo_id(client, 'Demo 3')}")
     assert page.status_code == 200 and 'selected' in page.text and "AM5 CPU on an LGA1851 board" in page.text

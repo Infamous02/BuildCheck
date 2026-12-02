@@ -1,4 +1,5 @@
-id,brand,model,source_url,review_status,price_usd,supported_form_factors,max_gpu_mm,max_cooler_mm,psu_form_factor,max_radiator_mm
-1,Sample,ATX mid tower,SAMPLE,approved,100.00,"{E-ATX,ATX,mATX,ITX}",400,170,ATX,360
-2,Sample,mATX tower,SAMPLE,approved,80.00,"{mATX,ITX}",330,160,ATX,280
-3,Sample,ITX small form factor,SAMPLE,approved,120.00,{ITX},320,70,SFX,240
+id,brand,model,source_url,price_usd,supported_form_factors,max_gpu_mm,max_cooler_mm,psu_form_factor,max_radiator_mm,extraction_notes
+1,Lian Li,O11 Dynamic EVO,https://lian-li.com/product/o11-dynamic-evo/,159.99,"{E-ATX,ATX,mATX,ITX}",426,167,ATX,360,
+2,Fractal Design,North,https://www.fractal-design.com/products/cases/north/north/,139.99,"{ATX,mATX,ITX}",355,170,ATX,360,GPU max drops to 300 mm with a 360 mm front radiator; cooler max is 145 mm with the Mesh fan bracket.
+3,Cooler Master,MasterBox NR200P V2,https://www.coolermaster.com/en-global/products/masterbox-nr200p-v2/?tab=tech_spec,109.99,{ITX},334,67,SFX,280,334 mm GPU if it doesn't pass the front bracket (357 mm if it does). Low-profile coolers only (67 mm).
+4,Corsair,4000D Airflow,https://www.corsair.com/us/en/c/pc-cases,104.99,"{ATX,mATX,ITX}",360,170,ATX,360,Top radiator max 280 mm; front 360 mm.

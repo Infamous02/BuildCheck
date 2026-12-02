@@ -59,11 +59,28 @@ the manufacturer document it came from.
 `db/seed/*.csv` holds one CSV per table. Column names match `db/schema.sql`, and array columns use
 Postgres syntax, e.g. `"{ATX,mATX,ITX}"`. Header-only templates are in `db/seed/templates/`.
 
-The current rows are **placeholder sample data** (`brand = Sample`, `source_url = SAMPLE`), and the
-`price_usd` values on them are **sample prices**, not real retail prices. They exist so the engine,
-the web app and the tests have something to run against. Replace them with verified manufacturer
-data and put the real `source_url` on each row. One cooler is left unpriced on purpose so the quote's
-"price needed" handling can be seen.
+The catalog is **real retail products**: 11 CPUs (Intel Core Ultra 200S, Ryzen 9000/7000/5000), 10 boards,
+6 RAM kits, 5 GPUs, 4 cases, 4 PSUs and 5 coolers, plus 47 CPU-support rows, 24 QVL rows and the 7 demo builds.
+Where each value came from:
+
+- **Motherboards**: 8 of the 10 are boards with a manual in `data/raw/`. Their specs come from the hand-labeled
+  `eval/ground_truth/` files, and the `evidence` column carries the page and quote, so the builder's Source
+  column cites e.g. `gig_z890.pdf p.7`. The ASUS ROG STRIX B650E-I and MSI MAG B550 TOMAHAWK come from the
+  manufacturer spec pages in `source_url`. The MSI X870E GAMING PLUS WIFI is left out of the seed on purpose:
+  it's the board the extract → review → approve demo loads.
+- **Other parts**: specs from the manufacturer product pages in `source_url`. Clearances that depend on
+  configuration (e.g. the Fractal North's GPU limit drops to 300 mm with a 360 mm front radiator) are in
+  `extraction_notes`.
+- **`shipped_bios` is blank on every board**, since it varies by production batch. When a board launched
+  before a CPU, the support row's `min_bios` holds the AGESA version that CPU needs (e.g. Ryzen 9000 on a
+  2022 B650 board needs `AGESA 1.2.0.0`), so R03 warns the technician to check the BIOS.
+- **QVL rows** pair each board with popular kits for its platform. They weren't checked line by line
+  against each board's current QVL PDF. Spot-check them before relying on R08.
+- **Prices are approximate US street prices** (MSRP for the NVIDIA Founders Editions). Confirm with the
+  supplier before quoting. The Noctua NH-L9a-AM5 is left unpriced on purpose so the quote's "price needed"
+  handling can be seen.
+- One CPU (Ryzen 5 9600) and its support rows load as `needs_review`, so the review queue has a
+  hand-entered example next to the extracted board.
 
 The loaders normalize values: sockets become `LGA1851`/`AM5` (no spaces, no "Socket" prefix; the
 extractor and the rules use the same format), memory type becomes `DDR4`/`DDR5`, speeds become integer
@@ -133,8 +150,10 @@ py -m engine.cli check --cpu 1 --board 1 --kit 1 --kit-qty 1 --gpu 1 --case 1 --
 
 `--gpu` and `--cooler` are optional. The command exits with code 1 when the overall status is FAIL.
 
-Seed builds: 1 = PASS, 2 and 3 = FAIL, 4 = WARN. Demo builds (from `py -m db.demo_seed`): PASS,
-off-QVL RAM (WARN), wrong socket (FAIL), GPU too long for the case (FAIL), CPU needs a newer BIOS (WARN).
+Seed builds (the same 7 demo builds `py -m db.demo_seed` checks): 1 and 6 = PASS (Intel and AMD gaming
+builds), 2 = WARN (RAM not on the QVL), 3 = FAIL (AM5 CPU on an LGA1851 board), 4 = FAIL (RTX 5090 Astral
+too long for the Fractal North), 5 = WARN (Ryzen 9000 on a 2022 B650 board needs a BIOS update),
+7 = FAIL (NH-D15 G2 too tall for the NR200P V2).
 
 ## Run the extraction evaluation
 
@@ -178,7 +197,8 @@ and reload every table.
 3. **Builder.** Select the newly approved MSI board with an AM5 CPU. Checks update live, and the Source
    column cites `X870E.pdf p.17` / `p.20`.
 4. **Catch problems.** Open the demo builds from **Saved Builds**: wrong socket (R01 FAIL), GPU too long
-   (R11 FAIL), CPU needs a newer BIOS (R03 WARN), each with a specific reason.
+   (R11 FAIL), CPU needs a newer BIOS (R03 WARN), cooler too tall for the case (R14 FAIL), each with a
+   specific reason.
 5. **Fix, save, quote.** Change parts until the build passes, enter a name, **Save build**, then
    **View quote** and print (Save as PDF) the customer quote and technician sheet.
 6. **Evaluation.** Open the latest `eval/results/eval_<timestamp>.md` for regex vs LLM accuracy on the

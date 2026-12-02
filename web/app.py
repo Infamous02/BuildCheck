@@ -12,6 +12,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote as urlquote
+from urllib.parse import urlsplit
 
 import psycopg
 from fastapi import Depends, FastAPI, Request
@@ -67,7 +68,17 @@ def doc_url(document: str | None, page: int | None = None) -> str | None:
     return None
 
 
+def short_doc(document: str | None) -> str:
+    """Display name for a source: a URL's host, or the file name (long ones shortened in the middle)."""
+    if not document:
+        return ""
+    if document.startswith(("http://", "https://")):
+        return urlsplit(document).netloc.removeprefix("www.")
+    return document if len(document) <= 36 else document[:14] + "…" + document[-20:]
+
+
 templates.env.filters["usd"] = usd
+templates.env.filters["short_doc"] = short_doc
 templates.env.globals["doc_url"] = doc_url
 templates.env.globals["LABELS"] = LABELS
 

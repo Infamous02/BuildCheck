@@ -1,6 +1,7 @@
-id,brand,model,source_url,review_status,price_usd,mem_type,speed,modules,gb_per_module,form_factor
-1,Sample,DDR5-6000 2x16GB,SAMPLE,approved,110.00,DDR5,DDR5-6000,2,16,DIMM
-2,Sample,DDR5-7200 2x24GB,SAMPLE,approved,190.00,DDR5,7200 MT/s,2,24,DIMM
-3,Sample,DDR4-3200 2x16GB,SAMPLE,approved,70.00,DDR4,3200MHz,2,16,DIMM
-4,Sample,DDR5-6400 4x32GB,SAMPLE,approved,420.00,DDR5,6400,4,32,DIMM
-5,Sample,DDR5-5600 2x32GB,SAMPLE,approved,150.00,DDR5,5600,2,32,DIMM
+id,brand,model,source_url,price_usd,mem_type,speed,modules,gb_per_module
+1,G.Skill,Trident Z5 Neo RGB DDR5-6000 CL30 2x16GB (F5-6000J3038F16GX2-TZ5NR),https://www.gskill.com/,119.99,DDR5,6000,2,16
+2,Corsair,Vengeance DDR5-6400 CL32 2x16GB,https://www.corsair.com/us/en/c/memory,114.99,DDR5,6400,2,16
+3,Corsair,Vengeance LPX DDR4-3200 CL16 2x16GB (CMK32GX4M2E3200C16),https://www.corsair.com/us/en/c/memory,64.99,DDR4,3200,2,16
+4,Kingston,FURY Beast DDR5-5600 CL40 2x16GB (KF556C40BBK2-32),https://www.kingston.com/en/memory/gaming/kingston-fury-beast-ddr5-memory,94.99,DDR5,5600,2,16
+5,G.Skill,Flare X5 DDR5-6000 CL30 2x32GB,https://www.gskill.com/,199.99,DDR5,6000,2,32
+6,Kingston,FURY Beast DDR5-5600 CL40 2x32GB (KF556C40BBK2-64),https://www.kingston.com/en/memory/gaming/kingston-fury-beast-ddr5-memory,179.99,DDR5,5600,2,32

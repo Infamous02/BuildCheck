@@ -1,6 +1,5 @@
-id,brand,model,source_url,review_status,price_usd,watts,form_factor,pcie_8pin,has_12v_2x6
-1,Sample,750W ATX,SAMPLE,approved,100.00,750,ATX,3,true
-2,Sample,850W ATX,SAMPLE,approved,130.00,850,ATX,4,true
-3,Sample,1000W ATX,SAMPLE,approved,180.00,1000,ATX,4,true
-4,Sample,650W SFX,SAMPLE,approved,140.00,650,SFX,2,false
-5,Sample,550W ATX (no 12V-2x6),SAMPLE,approved,60.00,550,ATX,2,false
+id,brand,model,source_url,price_usd,watts,form_factor,pcie_8pin,has_12v_2x6,extraction_notes
+1,Corsair,"RM850x (2024, ATX 3.1)",https://www.corsair.com/rm850x-psu,129.99,850,ATX,3,true,
+2,Corsair,"RM1000x (2024, ATX 3.1)",https://www.corsair.com/us/en/c/power-supply-units,179.99,1000,ATX,3,true,PCIe 8-pin count assumed to match the RM850x (3); confirm on Corsair's cable table.
+3,Corsair,"SF750 (2024, ATX 3.1)",https://www.corsair.com/us/en/p/psu/cp-9020284-na/sf-series-sf750-fully-modular-80-plus-platinum-sfx-power-supply-cp-9020284-na,169.99,750,SFX,2,true,
+4,Corsair,CX650M (pre-ATX 3.0),https://www.corsair.com/us/en/c/power-supply-units,69.99,650,ATX,4,false,Older CX-M revision without a 12V-2x6 cable (the 2025 CX650M adds one).

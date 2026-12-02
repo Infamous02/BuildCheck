@@ -1,26 +1,35 @@
+{% from "_macros.html" import icon %}
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
   <title>{% block title %}BuildCheck{% endblock %} · BuildCheck</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
 </head>
 <body>
-  <header class="container no-print">
-    <nav>
-      <ul><li><a href="/" class="brand"><strong>BuildCheck</strong></a></li></ul>
-      <ul>
-        <li><a href="/">Builder</a></li>
-        <li><a href="/builds">Saved Builds</a></li>
-        <li><a href="/review">Review{% if review_count %} <span class="count">{{ review_count }}</span>{% endif %}</a></li>
+  {% set path = request.url.path %}
+  <header class="site-header no-print">
+    <nav class="container">
+      <a href="/" class="brand">
+        <span class="brand-mark">{{ icon("check") }}</span>
+        <span>Build<b>Check</b></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="{{ 'active' if path == '/' }}">Builder</a></li>
+        <li><a href="/builds" class="{{ 'active' if path.startswith('/builds') }}">Saved Builds</a></li>
+        <li><a href="/review" class="{{ 'active' if path.startswith('/review') }}">Review{% if review_count %} <span class="count">{{ review_count }}</span>{% endif %}</a></li>
       </ul>
     </nav>
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer no-print">
+    <div class="container">BuildCheck · Every verdict cites the manufacturer document it came from.</div>
+  </footer>
 </body>
 </html>

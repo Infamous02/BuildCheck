@@ -1,11 +1,48 @@
-board_id,cpu_id,min_bios,source_url,review_status
-1,1,,SAMPLE,approved
-1,2,,SAMPLE,approved
-2,1,,SAMPLE,approved
-2,2,,SAMPLE,approved
-3,3,,SAMPLE,approved
-3,4,2.20,SAMPLE,approved
-3,6,,SAMPLE,needs_review
-4,3,,SAMPLE,approved
-4,4,1601,SAMPLE,approved
-5,5,,SAMPLE,approved
+board_id,cpu_id,min_bios,source_url,review_status,extraction_notes
+1,1,,gig_z890.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+1,2,,gig_z890.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+1,7,,gig_z890.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+1,8,,gig_z890.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+2,1,,B860MGAMINGPLUSWIFI_English.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+2,2,,B860MGAMINGPLUSWIFI_English.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+2,7,,B860MGAMINGPLUSWIFI_English.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+2,8,,B860MGAMINGPLUSWIFI_English.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,3,AGESA 1.2.0.2,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,4,AGESA 1.2.0.0,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,6,AGESA 1.2.0.0,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,needs_review,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,9,AGESA 1.0.0.5,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,10,AGESA 1.2.0.0,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+3,11,,0d3fe988-d94b-4b8e-b6e9-0b050c88ec91_mb_manual_b650-aorus-elite-ax_1204_e.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,3,AGESA 1.2.0.2,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,4,AGESA 1.2.0.0,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,6,AGESA 1.2.0.0,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,needs_review,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,9,AGESA 1.0.0.5,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,10,AGESA 1.2.0.0,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+4,11,,https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+5,5,AGESA 1.0.8.0,https://us.msi.com/Motherboard/MAG-B550-TOMAHAWK/Specification,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+6,1,,asrock_z890_pro_rs.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+6,2,,asrock_z890_pro_rs.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+6,7,,asrock_z890_pro_rs.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+6,8,,asrock_z890_pro_rs.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+7,1,,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+7,2,,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+7,7,,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+7,8,,asus_rog_strix_z890_e_gaming_wifi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,3,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,4,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,6,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,needs_review,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,9,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,10,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+8,11,,asus-motherboard-TUF-GAMING-B850-PLUS-WIFI-owners-manual.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,3,AGESA 1.2.0.2,17517568_1700555425.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,4,AGESA 1.2.0.0,17517568_1700555425.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,6,AGESA 1.2.0.0,17517568_1700555425.pdf,needs_review,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,9,AGESA 1.0.0.5,17517568_1700555425.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,10,AGESA 1.2.0.0,17517568_1700555425.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+9,11,,17517568_1700555425.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,3,AGESA 1.2.0.2,B650M Pro RS WiFi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,4,AGESA 1.2.0.0,B650M Pro RS WiFi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,6,AGESA 1.2.0.0,B650M Pro RS WiFi.pdf,needs_review,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,9,AGESA 1.0.0.5,B650M Pro RS WiFi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,10,AGESA 1.2.0.0,B650M Pro RS WiFi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.
+10,11,,B650M Pro RS WiFi.pdf,approved,Socket-compatible pair; min BIOS from the CPU's AGESA requirement. Confirm on the board's CPU support list.

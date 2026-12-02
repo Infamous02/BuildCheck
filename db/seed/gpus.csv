@@ -1,5 +1,6 @@
-id,brand,model,source_url,review_status,price_usd,length_mm,tbp_w,pcie_8pin_required,requires_12v_2x6
-1,Sample,Mid-range GPU 220W,SAMPLE,approved,550.00,300,220,1,false
-2,Sample,High-end GPU 360W (12V-2x6),SAMPLE,approved,1000.00,340,360,0,true
-3,Sample,Flagship GPU 575W (12V-2x6),SAMPLE,approved,2000.00,358,575,0,true
-4,Sample,Compact GPU 150W,SAMPLE,approved,300.00,200,150,1,false
+id,brand,model,source_url,price_usd,length_mm,tbp_w,pcie_8pin_required,requires_12v_2x6,extraction_notes
+1,NVIDIA,GeForce RTX 5070 Founders Edition,https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/,549.00,242,250,0,true,
+2,NVIDIA,GeForce RTX 5080 Founders Edition,https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/,999.00,304,360,0,true,
+3,NVIDIA,GeForce RTX 5090 Founders Edition,https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/,1999.00,304,575,0,true,MSRP; street prices are usually well above it.
+4,Sapphire,PULSE Radeon RX 9070 XT 16GB,https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-xt-16g-gddr6,599.99,320,304,2,false,"3-slot card, 320 mm."
+5,ASUS,ROG Astral GeForce RTX 5090 OC,https://rog.asus.com/us/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-gaming/spec/,2999.99,358,575,0,true,"357.6 mm, 3.8-slot; ASUS recommends a 1000 W PSU."

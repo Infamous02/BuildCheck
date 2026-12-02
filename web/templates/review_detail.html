@@ -1,30 +1,33 @@
 {% extends "base.html" %}
+{% from "_macros.html" import icon %}
 {% block title %}Review {{ table }} {{ key }}{% endblock %}
 {% block content %}
-<p><a href="/review">← Review queue</a></p>
-<hgroup>
+<a class="back" href="/review">{{ icon("back") | safe }} Review queue</a>
+<div class="page-head">
+  <span class="eyebrow">{{ table }} · {{ key }}</span>
   <h1>{{ record.brand ~ " " ~ record.model if record.brand is defined and record.brand else table ~ " " ~ key }}</h1>
-  <p>
-    {{ table }} {{ key }} · <span class="badge {{ record.review_status }}">{{ record.review_status }}</span>
-    · Source:
+  <div class="meta-line">
+    <span class="badge {{ record.review_status }}">{{ record.review_status }}</span>
+    <span>Source:</span>
     {% set url = doc_url(record.source_url) %}
-    {% if url %}<a href="{{ url }}" target="_blank">{{ record.source_url }}</a>{% else %}{{ record.source_url or "none" }}{% endif %}
-  </p>
-</hgroup>
+    {% if url %}<a href="{{ url }}" target="_blank" rel="noopener" title="{{ record.source_url }}">{{ record.source_url | short_doc }}</a>{% else %}{{ record.source_url or "none" }}{% endif %}
+  </div>
+</div>
 
 {% if notes %}
-<article class="notes-box">
+<div class="notes-box">
   <strong>Extraction notes: read these first</strong>
   <ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
-</article>
+</div>
 {% endif %}
 
 {% if errors %}
-<article class="error-box">Fix the highlighted fields. Nothing was saved.</article>
+<div class="error-box">Fix the highlighted fields. Nothing was saved.</div>
 {% endif %}
-{% if message %}<article class="notice">{{ message }}</article>{% endif %}
+{% if message %}<div class="notice">{{ message }}</div>{% endif %}
 
-<form method="post">
+<form method="post" class="review-form">
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Field</th><th>Value</th><th>Evidence from the document</th></tr></thead>
     <tbody>
@@ -32,7 +35,7 @@
       {% set ev = evidence.get(col.name) %}
       <tr>
         <td><label for="f-{{ col.name }}">{{ col.name }}</label></td>
-        <td>
+        <td style="min-width: 16rem">
           {% set val = values.get(col.name, "") %}
           {% if col.data_type == "boolean" %}
             <select id="f-{{ col.name }}" name="{{ col.name }}" {% if col.name in errors %}aria-invalid="true"{% endif %}>
@@ -51,7 +54,7 @@
         <td class="evidence">
           {% if ev %}
             {% set eurl = doc_url(record.source_url, ev.page) %}
-            {% if eurl %}<a href="{{ eurl }}" target="_blank">p.{{ ev.page }}</a>{% else %}p.{{ ev.page }}{% endif %}
+            {% if eurl %}<a href="{{ eurl }}" target="_blank" rel="noopener">p.{{ ev.page }}</a>{% else %}p.{{ ev.page }}{% endif %}
             {% if ev.evidence %}<q>{{ ev.evidence }}</q>{% endif %}
             {% if ev.confidence is not none and ev.confidence < 1 %}<br>confidence {{ "%.2f" | format(ev.confidence) }}{% endif %}
           {% elif extracted and col.name not in ("source_url", "price_usd") %}<span class="muted">not extracted: fill in from the manual</span>{% endif %}
@@ -60,34 +63,37 @@
     {% endfor %}
     </tbody>
   </table>
-  <div class="grid">
-    <button name="action" value="approve">Approve</button>
+  </div>
+  <div class="review-actions">
+    <button name="action" value="approve">{{ icon("check") }} Approve</button>
     <button name="action" value="save" class="secondary">Save edits</button>
-    <button name="action" value="reject" class="contrast outline" formnovalidate>Reject</button>
+    <button name="action" value="reject" class="danger" formnovalidate>Reject</button>
   </div>
 </form>
 
 {% if table == "motherboards" %}
-<section>
-  <h2>CPU support list</h2>
-  <p><small>The builder's R02/R03 checks need this board's CPU support rows. Add them from the manual's or the
+<section class="section card">
+  <div class="card-title"><h2>CPU support list</h2></div>
+  <p class="muted"><small>The builder's R02/R03 checks need this board's CPU support rows. Add them from the manual's or the
     manufacturer's CPU support list, including the minimum BIOS when one is listed.</small></p>
   {% if support %}
+  <div class="table-wrap" style="margin-bottom: 1rem">
   <table>
     <thead><tr><th>CPU</th><th>Min BIOS</th><th>Status</th></tr></thead>
     <tbody>{% for s in support %}<tr><td>{{ s.cpu }}</td><td>{{ s.min_bios or "shipped BIOS" }}</td>
       <td><span class="badge {{ s.review_status }}">{{ s.review_status }}</span></td></tr>{% endfor %}</tbody>
   </table>
+  </div>
   {% endif %}
   <form method="post" action="/review/motherboards/{{ key }}/cpu_support">
-    <fieldset role="group">
+    <div class="inline-group">
       <select name="cpu_id" aria-label="CPU" required>
         <option value="">Add a supported CPU…</option>
         {% for c in cpus %}<option value="{{ c.id }}">{{ c.brand }} {{ c.model }} ({{ c.socket }})</option>{% endfor %}
       </select>
       <input name="min_bios" placeholder="Min BIOS (blank = shipped)" aria-label="Minimum BIOS">
       <button class="secondary">Add</button>
-    </fieldset>
+    </div>
   </form>
 </section>
 {% endif %}
