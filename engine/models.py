@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 
 @dataclass
@@ -16,6 +17,7 @@ class Cpu:
     max_mem_speed: int
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -35,6 +37,7 @@ class Motherboard:
     revision: str | None = None
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -49,6 +52,7 @@ class MemoryKit:
     form_factor: str = "DIMM"
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -62,6 +66,7 @@ class Gpu:
     requires_12v_2x6: bool = False
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -76,6 +81,7 @@ class Case:
     max_radiator_mm: int = 0
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -89,6 +95,7 @@ class Psu:
     has_12v_2x6: bool
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass
@@ -102,6 +109,7 @@ class Cooler:
     radiator_mm: int | None = None    # AIO only
     source_url: str | None = None
     review_status: str = "approved"
+    price_usd: Decimal | None = None
 
 
 @dataclass

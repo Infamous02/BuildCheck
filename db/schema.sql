@@ -7,6 +7,8 @@
 --   speeds        integer MT/s
 --   form factors  ATX, mATX, ITX, E-ATX
 
+DROP TABLE IF EXISTS schema_migrations CASCADE;
+DROP TABLE IF EXISTS settings CASCADE;
 DROP TABLE IF EXISTS builds CASCADE;
 DROP TABLE IF EXISTS board_qvl CASCADE;
 DROP TABLE IF EXISTS board_cpu_support CASCADE;
@@ -18,8 +20,9 @@ DROP TABLE IF EXISTS memory_kits CASCADE;
 DROP TABLE IF EXISTS motherboards CASCADE;
 DROP TABLE IF EXISTS cpus CASCADE;
 
--- Every part table starts with the same five columns:
---   id, brand, model, source_url, review_status, created_at
+-- Every part table starts with the same columns:
+--   id, brand, model, source_url, review_status, created_at, price_usd
+-- price_usd is nullable: a quote lists parts without a price as "price needed".
 
 CREATE TABLE cpus (
   id SERIAL PRIMARY KEY,
@@ -29,6 +32,7 @@ CREATE TABLE cpus (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   socket TEXT,
   tdp_w INT,
   has_igpu BOOLEAN,
@@ -44,6 +48,7 @@ CREATE TABLE motherboards (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   revision TEXT,
   socket TEXT,
   chipset TEXT,
@@ -64,6 +69,7 @@ CREATE TABLE memory_kits (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   mem_type TEXT,
   speed INT,
   modules INT,
@@ -79,6 +85,7 @@ CREATE TABLE gpus (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   length_mm INT,
   tbp_w INT,
   pcie_8pin_required INT DEFAULT 0,
@@ -93,6 +100,7 @@ CREATE TABLE cases (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   supported_form_factors TEXT[],
   max_gpu_mm INT,
   max_cooler_mm INT,
@@ -108,6 +116,7 @@ CREATE TABLE psus (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   watts INT,
   form_factor TEXT,
   pcie_8pin INT,
@@ -122,6 +131,7 @@ CREATE TABLE coolers (
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
+  price_usd NUMERIC(10,2),
   cooler_type TEXT CHECK (cooler_type IN ('air','aio')),
   height_mm INT,                 -- air coolers; NULL for AIO
   radiator_mm INT,               -- AIO; NULL for air
@@ -164,3 +174,30 @@ CREATE TABLE builds (
   cooler_id INT REFERENCES coolers(id),    -- nullable (stock cooler)
   created_at TIMESTAMPTZ DEFAULT now()
 );
+
+-- ------------------------------------------------------------- settings (migration 002)
+-- labor_fee_usd and tax_rate are PLACEHOLDERS until the real values are set.
+
+CREATE TABLE settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+
+INSERT INTO settings (key, value) VALUES
+  ('labor_fee_usd', '150.00'),
+  ('tax_rate', '0.0725'),
+  ('business_name', 'Twin Creek Digital'),
+  ('business_email', 'hunter@twincreekdigital.com'),
+  ('quote_valid_days', '7');
+
+-- ------------------------------------------------------------- migrations
+-- This file already contains every migration in db/migrations/, so mark them applied
+-- (otherwise `py -m db.migrate` would try to run them again on a fresh database).
+
+CREATE TABLE schema_migrations (
+  version TEXT PRIMARY KEY,
+  applied_at TIMESTAMPTZ DEFAULT now()
+);
+
+INSERT INTO schema_migrations (version) VALUES
+  ('002_pricing_settings');

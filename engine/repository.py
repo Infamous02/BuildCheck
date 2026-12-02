@@ -91,3 +91,8 @@ def set_review_status(conn, table: str, part_id: int, status: str) -> tuple | No
                        .format(sql.Identifier(table)), (status, part_id)).fetchone()
     conn.commit()
     return row
+
+
+def get_settings(conn) -> dict[str, str]:
+    """Business settings (labor fee, tax rate, name, email, quote validity) as strings."""
+    return dict(conn.execute("SELECT key, value FROM settings").fetchall())
