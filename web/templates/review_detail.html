@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Review {{ table }} {{ key }}{% endblock %}
+{% block content %}
+<p><a href="/review">← Review queue</a></p>
+<hgroup>
+  <h1>{{ record.brand ~ " " ~ record.model if record.brand is defined and record.brand else table ~ " " ~ key }}</h1>
+  <p>
+    {{ table }} {{ key }} · <span class="badge {{ record.review_status }}">{{ record.review_status }}</span>
+    · Source:
+    {% set url = doc_url(record.source_url) %}
+    {% if url %}<a href="{{ url }}" target="_blank">{{ record.source_url }}</a>{% else %}{{ record.source_url or "none" }}{% endif %}
+  </p>
+</hgroup>
+
+{% if notes %}
+<article class="notes-box">
+  <strong>Extraction notes: read these first</strong>
+  <ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</article>
+{% endif %}
+
+{% if errors %}
+<article class="error-box">Fix the highlighted fields. Nothing was saved.</article>
+{% endif %}
+{% if message %}<article class="notice">{{ message }}</article>{% endif %}
+
+<form method="post">
+  <table>
+    <thead><tr><th>Field</th><th>Value</th><th>Evidence from the document</th></tr></thead>
+    <tbody>
+    {% for col in cols %}
+      {% set ev = evidence.get(col.name) %}
+      <tr>
+        <td><label for="f-{{ col.name }}">{{ col.name }}</label></td>
+        <td>
+          {% set val = values.get(col.name, "") %}
+          {% if col.data_type == "boolean" %}
+            <select id="f-{{ col.name }}" name="{{ col.name }}" {% if col.name in errors %}aria-invalid="true"{% endif %}>
+              {% for opt in ["", "true", "false"] %}<option value="{{ opt }}" {% if val == opt %}selected{% endif %}>{{ opt or "unknown" }}</option>{% endfor %}
+            </select>
+          {% elif choices.get(col.name) %}
+            <select id="f-{{ col.name }}" name="{{ col.name }}">
+              <option value=""></option>
+              {% for opt in choices[col.name] %}<option {% if val == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          {% else %}
+            <input id="f-{{ col.name }}" name="{{ col.name }}" value="{{ val }}" {% if col.name in errors %}aria-invalid="true"{% endif %}>
+          {% endif %}
+          {% if col.name in errors %}<div class="field-error">{{ errors[col.name] }}</div>{% endif %}
+        </td>
+        <td class="evidence">
+          {% if ev %}
+            {% set eurl = doc_url(record.source_url, ev.page) %}
+            {% if eurl %}<a href="{{ eurl }}" target="_blank">p.{{ ev.page }}</a>{% else %}p.{{ ev.page }}{% endif %}
+            {% if ev.evidence %}<q>{{ ev.evidence }}</q>{% endif %}
+            {% if ev.confidence is not none and ev.confidence < 1 %}<br>confidence {{ "%.2f" | format(ev.confidence) }}{% endif %}
+          {% elif extracted %}<span class="muted">not extracted: fill in from the manual</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="grid">
+    <button name="action" value="approve">Approve</button>
+    <button name="action" value="save" class="secondary">Save edits</button>
+    <button name="action" value="reject" class="contrast outline" formnovalidate>Reject</button>
+  </div>
+</form>
+
+{% if table == "motherboards" %}
+<section>
+  <h2>CPU support list</h2>
+  <p><small>The builder's R02/R03 checks need this board's CPU support rows. Add them from the manual's or the
+    manufacturer's CPU support list, including the minimum BIOS when one is listed.</small></p>
+  {% if support %}
+  <table>
+    <thead><tr><th>CPU</th><th>Min BIOS</th><th>Status</th></tr></thead>
+    <tbody>{% for s in support %}<tr><td>{{ s.cpu }}</td><td>{{ s.min_bios or "shipped BIOS" }}</td>
+      <td><span class="badge {{ s.review_status }}">{{ s.review_status }}</span></td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <form method="post" action="/review/motherboards/{{ key }}/cpu_support">
+    <fieldset role="group">
+      <select name="cpu_id" aria-label="CPU" required>
+        <option value="">Add a supported CPU…</option>
+        {% for c in cpus %}<option value="{{ c.id }}">{{ c.brand }} {{ c.model }} ({{ c.socket }})</option>{% endfor %}
+      </select>
+      <input name="min_bios" placeholder="Min BIOS (blank = shipped)" aria-label="Minimum BIOS">
+      <button class="secondary">Add</button>
+    </fieldset>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

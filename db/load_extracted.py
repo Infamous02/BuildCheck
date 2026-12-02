@@ -10,6 +10,12 @@ Usage:
 The extractor currently only produces motherboard records (ingest/extract.py).
 Fields the extractor doesn't read (revision, shipped_bios, bios_flashback) are left
 NULL for the reviewer to fill in.
+
+Two extra columns carry what the reviewer needs (migration 003):
+  extraction_notes  one line each: conditional/ambiguous specs the LLM found (with page),
+                    low-confidence fields, and extractor problems
+  evidence          {column: {page, evidence, confidence}} for every extracted value, so the
+                    review page and the builder can cite the source page
 """
 from __future__ import annotations
 
@@ -17,11 +23,14 @@ import argparse
 import json
 from pathlib import Path
 
+from psycopg.types.json import Jsonb
+
 from db.connection import get_conn
 from engine.normalize import normalize_form_factor, normalize_mem_type, normalize_socket, parse_speed
 
 STAGED_DIR = Path("data") / "staged"
 LOW_CONFIDENCE = 0.8          # same threshold as ExtractedRecord.low_confidence_fields()
+NOTE_PREFIX = "NOTE"          # extraction_notes lines that came from the manual (not problems)
 
 # extractor field -> (motherboards column, normalizer or None)
 BOARD_FIELDS = {
@@ -42,7 +51,10 @@ def map_board(staged: dict) -> tuple[dict, list[str]]:
     record = staged["record"]
     data = record["data"]
     row: dict = {}
-    notes: list[str] = list(staged.get("problems", []))
+    evidence: dict = {}
+    notes: list[str] = [f"{NOTE_PREFIX} p.{n.get('page')}: {n['text']} (\"{n.get('evidence')}\")"
+                        for n in staged.get("notes", [])]
+    notes += list(staged.get("problems", []))
     for field, (col, fn) in BOARD_FIELDS.items():
         item = data.get(field) or {}
         value = item.get("value")
@@ -58,8 +70,12 @@ def map_board(staged: dict) -> tuple[dict, list[str]]:
         if value is not None and item.get("confidence", 1.0) < LOW_CONFIDENCE:
             notes.append(f"{field}: low confidence ({item['confidence']:.2f}), page {item.get('page')}")
         row[col] = value
+        if value is not None and item.get("page"):
+            evidence[col] = {k: item.get(k) for k in ("page", "evidence", "confidence")}
     row["source_url"] = record["source_file"]
     row["review_status"] = "needs_review"        # always: a human approves extracted data
+    row["extraction_notes"] = "\n".join(notes) or None
+    row["evidence"] = Jsonb(evidence) if evidence else None
     return row, notes
 
 

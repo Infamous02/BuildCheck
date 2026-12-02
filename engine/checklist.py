@@ -27,7 +27,11 @@ def checklist(build: Build, results: list[Result]) -> list[str]:
     if status("R08") == WARN:
         steps.append("RAM kit is not on QVL: test with memory training/stability check before delivery")
     if status("R09") == WARN:
-        steps.append(f"Enable XMP/EXPO; expect RAM to run at {effective_mem_speed(build)} MT/s")
+        try:
+            steps.append(f"Enable XMP/EXPO; expect RAM to run at {effective_mem_speed(build)} MT/s")
+        except TypeError:          # a max speed is missing from the part data
+            steps.append("Memory speed limit is unknown (missing spec): check the board and CPU "
+                         "documentation before enabling XMP/EXPO")
     else:
         steps.append(f"Enable XMP/EXPO in BIOS so RAM runs at its rated {build.kit.speed} MT/s")
     if status("R16") == WARN:
@@ -36,8 +40,8 @@ def checklist(build: Build, results: list[Result]) -> list[str]:
         steps.append("Mount the SFX PSU with an SFX-to-ATX adapter bracket")
 
     # Basics for every build
-    modules = build.kit.modules * build.kit_qty
-    steps.append(f"Install RAM in the board's recommended slots for {modules} modules "
+    modules = f"{build.kit.modules * build.kit_qty} modules" if build.kit.modules else "this kit"
+    steps.append(f"Install RAM in the board's recommended slots for {modules} "
                  "(see the motherboard manual's memory population table)")
     if build.gpu is not None:
         steps.append("Connect all GPU power connectors; fully seat any 12V-2x6 / 8-pin plugs")

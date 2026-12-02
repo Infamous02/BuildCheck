@@ -20,12 +20,13 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from psycopg import sql
 
+from db import review
 from db.connection import get_conn
 from engine.checker import check, summary
 from engine.checklist import checklist
 from engine.quote import build_quote
 from engine.repository import (PartNotApproved, build_part_ids, get_build, get_settings, list_builds,
-                               list_options, load_build, save_build)
+                               list_options, load_build, save_build, set_review_status)
 from engine.rules import FAIL, PASS, SKIP, WARN
 from engine.sources import rule_sources
 
@@ -71,8 +72,8 @@ templates.env.globals["doc_url"] = doc_url
 templates.env.globals["LABELS"] = LABELS
 
 
-def nav_review_count(conn) -> int | None:
-    return None      # the review queue fills this in
+def nav_review_count(conn) -> int:
+    return review.count_needs_review(conn)
 
 
 def render(request: Request, conn, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
@@ -243,3 +244,79 @@ def quote_saved(request: Request, build_id: int, conn=Depends(get_db)):
     if saved is None:
         return error_page(request, conn, 404, "Build not found", f"There is no saved build with id {build_id}.")
     return quote_page(request, conn, build_part_ids(saved), saved["name"] or "Untitled build", build_id)
+
+
+# ---------------------------------------------------------------- review queue
+
+@app.get("/review", response_class=HTMLResponse)
+def review_list(request: Request, conn=Depends(get_db)):
+    return render(request, conn, "review_list.html", items=review.list_needs_review(conn))
+
+
+def load_review_record(request: Request, conn, table: str, key: str):
+    """(id, record) or an error response."""
+    try:
+        rid = review.parse_key(table, key)
+    except ValueError:
+        return None, error_page(request, conn, 404, "Not found", f"No reviewable record {table}/{key}.")
+    record = review.get_record(conn, table, rid)
+    if record is None:
+        return None, error_page(request, conn, 404, "Not found", f"{table} {key} does not exist.")
+    return rid, record
+
+
+def review_page(request: Request, conn, table: str, key: str, record: dict, values: dict | None = None,
+                errors: dict | None = None, message: str | None = None, status_code: int = 200):
+    cols = review.columns(conn, table)
+    evidence = record.get("evidence") or {}
+    ctx = dict(table=table, key=key, record=record, cols=cols, errors=errors or {}, message=message,
+               values=values or {c.name: review.display_value(record.get(c.name)) for c in cols},
+               evidence=evidence, extracted=bool(evidence),
+               notes=[n for n in (record.get("extraction_notes") or "").splitlines() if n.strip()],
+               choices={col: opts for (t, col), opts in review.CHOICES.items() if t == table})
+    if table == "motherboards":
+        ctx["support"] = review.cpu_support_rows(conn, record["id"])
+        ctx["cpus"] = list_options(conn, "cpus")
+    return render(request, conn, "review_detail.html", status_code=status_code, **ctx)
+
+
+@app.get("/review/{table}/{key}", response_class=HTMLResponse)
+def review_detail(request: Request, table: str, key: str, conn=Depends(get_db)):
+    rid, record = load_review_record(request, conn, table, key)
+    if rid is None:
+        return record
+    return review_page(request, conn, table, key, record)
+
+
+@app.post("/review/{table}/{key}", response_class=HTMLResponse)
+async def review_submit(request: Request, table: str, key: str, conn=Depends(get_db)):
+    rid, record = load_review_record(request, conn, table, key)
+    if rid is None:
+        return record
+    form = await request.form()
+    action = form.get("action")
+    if action == "reject":
+        set_review_status(conn, table, rid, "rejected")
+        return RedirectResponse("/review", status_code=303)
+    cols = review.columns(conn, table)
+    values, errors = review.clean_form(table, cols, form)
+    if errors:
+        return review_page(request, conn, table, key, record, errors=errors, status_code=422,
+                           values={c.name: str(form.get(c.name) or "") for c in cols})
+    review.update_record(conn, table, rid, values)
+    if action == "approve":
+        set_review_status(conn, table, rid, "approved")
+        return RedirectResponse("/review", status_code=303)
+    return review_page(request, conn, table, key, review.get_record(conn, table, rid),
+                       message="Edits saved. The record is still waiting for review.")
+
+
+@app.post("/review/motherboards/{board_id}/cpu_support")
+async def review_add_cpu_support(request: Request, board_id: int, conn=Depends(get_db)):
+    form = await request.form()
+    board = review.get_record(conn, "motherboards", board_id)
+    cpu_id = str(form.get("cpu_id") or "")
+    if board is None or not cpu_id.isdigit():
+        return error_page(request, conn, 400, "Can't add CPU support", "Pick a CPU for an existing board.")
+    review.add_cpu_support(conn, board_id, int(cpu_id), str(form.get("min_bios") or "").strip(), board["source_url"])
+    return RedirectResponse(f"/review/motherboards/{board_id}", status_code=303)

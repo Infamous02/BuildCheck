@@ -14,6 +14,8 @@ PART_TABLES = {
     "cases": Case, "psus": Psu, "coolers": Cooler,
 }
 REVIEW_STATUSES = ("approved", "needs_review", "rejected")
+# join table -> its two key columns (no id column; the pair is the primary key)
+JOIN_TABLES = {"board_cpu_support": ("board_id", "cpu_id"), "board_qvl": ("board_id", "kit_id")}
 
 
 class PartNotApproved(Exception):
@@ -120,12 +122,25 @@ def list_parts(conn, table: str) -> list[tuple]:
                         .format(sql.Identifier(table))).fetchall()
 
 
-def set_review_status(conn, table: str, part_id: int, status: str) -> tuple | None:
-    """Set review_status on one part. Returns (id, brand, model) or None if no such row."""
-    if table not in PART_TABLES:
-        raise ValueError(f"unknown table {table!r}")
+def set_review_status(conn, table: str, part_id, status: str) -> tuple | None:
+    """Set review_status on one record. Used by the CLI and the web review queue.
+
+    Part tables take an int id and return (id, brand, model). Join tables
+    (JOIN_TABLES) take a (board_id, other_id) tuple and return (key, 'board N', 'cpu M').
+    Returns None if there is no such row.
+    """
     if status not in REVIEW_STATUSES:
         raise ValueError(f"unknown status {status!r}")
+    if table in JOIN_TABLES:
+        a, b = JOIN_TABLES[table]
+        row = conn.execute(sql.SQL("UPDATE {} SET review_status = %s WHERE {} = %s AND {} = %s RETURNING {}, {}")
+                           .format(sql.Identifier(table), sql.Identifier(a), sql.Identifier(b),
+                                   sql.Identifier(a), sql.Identifier(b)),
+                           (status, part_id[0], part_id[1])).fetchone()
+        conn.commit()
+        return (f"{row[0]}-{row[1]}", f"board {row[0]}", f"{b.removesuffix('_id')} {row[1]}") if row else None
+    if table not in PART_TABLES:
+        raise ValueError(f"unknown table {table!r}")
     row = conn.execute(sql.SQL("UPDATE {} SET review_status = %s WHERE id = %s RETURNING id, brand, model")
                        .format(sql.Identifier(table)), (status, part_id)).fetchone()
     conn.commit()

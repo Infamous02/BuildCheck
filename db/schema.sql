@@ -21,7 +21,8 @@ DROP TABLE IF EXISTS motherboards CASCADE;
 DROP TABLE IF EXISTS cpus CASCADE;
 
 -- Every part table starts with the same columns:
---   id, brand, model, source_url, review_status, created_at, price_usd
+--   id, brand, model, source_url, review_status, created_at, price_usd,
+--   extraction_notes, evidence
 -- price_usd is nullable: a quote lists parts without a price as "price needed".
 
 CREATE TABLE cpus (
@@ -33,6 +34,8 @@ CREATE TABLE cpus (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   socket TEXT,
   tdp_w INT,
   has_igpu BOOLEAN,
@@ -49,6 +52,8 @@ CREATE TABLE motherboards (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   revision TEXT,
   socket TEXT,
   chipset TEXT,
@@ -70,6 +75,8 @@ CREATE TABLE memory_kits (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   mem_type TEXT,
   speed INT,
   modules INT,
@@ -86,6 +93,8 @@ CREATE TABLE gpus (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   length_mm INT,
   tbp_w INT,
   pcie_8pin_required INT DEFAULT 0,
@@ -101,6 +110,8 @@ CREATE TABLE cases (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   supported_form_factors TEXT[],
   max_gpu_mm INT,
   max_cooler_mm INT,
@@ -117,6 +128,8 @@ CREATE TABLE psus (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   watts INT,
   form_factor TEXT,
   pcie_8pin INT,
@@ -132,6 +145,8 @@ CREATE TABLE coolers (
     CHECK (review_status IN ('approved','needs_review','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(),
   price_usd NUMERIC(10,2),
+  extraction_notes TEXT,          -- reviewer notes from extraction (migration 003)
+  evidence JSONB,                 -- {column: {page, evidence, confidence}} (migration 003)
   cooler_type TEXT CHECK (cooler_type IN ('air','aio')),
   height_mm INT,                 -- air coolers; NULL for AIO
   radiator_mm INT,               -- AIO; NULL for air
@@ -145,6 +160,9 @@ CREATE TABLE board_cpu_support (
   cpu_id   INT REFERENCES cpus(id) ON DELETE CASCADE,
   min_bios TEXT,                 -- NULL = works on shipped BIOS
   source_url TEXT,
+  extraction_notes TEXT,
+  evidence JSONB,
+  created_at TIMESTAMPTZ DEFAULT now(),
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   PRIMARY KEY (board_id, cpu_id)
@@ -154,6 +172,9 @@ CREATE TABLE board_qvl (
   board_id INT REFERENCES motherboards(id) ON DELETE CASCADE,
   kit_id   INT REFERENCES memory_kits(id) ON DELETE CASCADE,
   source_url TEXT,
+  extraction_notes TEXT,
+  evidence JSONB,
+  created_at TIMESTAMPTZ DEFAULT now(),
   review_status TEXT NOT NULL DEFAULT 'approved'
     CHECK (review_status IN ('approved','needs_review','rejected')),
   PRIMARY KEY (board_id, kit_id)
@@ -200,4 +221,5 @@ CREATE TABLE schema_migrations (
 );
 
 INSERT INTO schema_migrations (version) VALUES
-  ('002_pricing_settings');
+  ('002_pricing_settings'),
+  ('003_extraction_notes');

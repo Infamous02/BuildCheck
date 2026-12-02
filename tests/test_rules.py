@@ -225,6 +225,13 @@ def test_checklist_always_has_basics(good_build):
     assert any("Verify POST" in s for s in steps)
 
 
+def test_checklist_handles_missing_memory_speed(good_build, board):
+    # e.g. the MSI X870E manual states no max memory speed, so an approved board can have NULL here
+    b = replace(good_build, board=replace(board, max_mem_speed=None))
+    steps = checklist(b, check(b))
+    assert any("Memory speed limit is unknown" in s for s in steps)
+
+
 # ---------------------------------------------------------------- BIOS comparison
 
 @pytest.mark.parametrize("a, b, expected", [

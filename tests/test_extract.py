@@ -40,9 +40,10 @@ class FakeClient:
         self.asked_for: list[str] = []
 
     def extract_json(self, system, user, schema):
-        self.asked_for = list(schema.model_fields)
+        self.asked_for = [n for n in schema.model_fields if n != "notes"]
         # Fill any field the test didn't specify with "not stated".
-        return {n: self.response.get(n, llm_field(None, None, None, 0)) for n in self.asked_for}
+        out = {n: self.response.get(n, llm_field(None, None, None, 0)) for n in self.asked_for}
+        return {**out, "notes": self.response.get("notes", [])}
 
 
 # ------------------------------------------------------------ deterministic
@@ -129,6 +130,32 @@ def test_llm_speed_list_takes_highest():
     client = FakeClient({"max_memory_speed_mts": llm_field("7200/6400/5600", 2, "DDR5 7200/6400/5600 MT/s")})
     res = extract_motherboard(doc, "llm", client=client, pages=[2, 3])
     assert res.record.data.max_memory_speed_mts.value == 7200
+
+
+# ------------------------------------------------------------ conditional notes
+MEMNOTE = "* DDR5 7200 MT/s is supported with 1 DIMM per channel only."
+
+
+def test_llm_notes_are_evidence_checked():
+    doc = make_doc(COVER, SPECS + "\n" + MEMNOTE, FORM)
+    client = FakeClient({"notes": [
+        {"text": "7200 MT/s only with 1 DIMM per channel", "page": 2,
+         "evidence": "supported with 1 DIMM per channel only"},
+        {"text": "M.2_2 disables SATA 5/6", "page": 2, "evidence": "M.2_2 shares bandwidth with SATA5/6"},  # invented
+    ]})
+    res = extract_motherboard(doc, "llm", client=client, pages=[2, 3])
+    assert [n["text"] for n in res.notes] == ["7200 MT/s only with 1 DIMM per channel"]
+    assert any(p.startswith("note 'M.2_2 disables SATA 5/6'") and "not found on page 2" in p for p in res.problems)
+    assert res.to_json()["notes"] == res.notes
+
+
+def test_hybrid_skips_llm_unless_fields_missing_or_notes_requested():
+    doc = make_doc(COVER, SPECS, FORM)
+    client = FakeClient({"notes": [{"text": "4 DIMM sockets", "page": 2, "evidence": "4 x DDR5 DIMM sockets"}]})
+    res = extract_motherboard(doc, "hybrid", client=client, pages=[2, 3])
+    assert res.notes == [] and client.asked_for == []                 # regex found everything; no LLM call
+    res = extract_motherboard(doc, "hybrid", client=client, pages=[2, 3], notes=True)
+    assert client.asked_for == [] and len(res.notes) == 1             # notes-only call
 
 
 # ------------------------------------------------------------ coerce_json
