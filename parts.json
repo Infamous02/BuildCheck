@@ -1,4 +1,5 @@
 {
+  "_data_status": "Module 2 prototype data, NOT verified against manufacturer documents except where a part has a \"verified\" note. Use the Postgres catalog (db/) for real checks.",
   "chipsets": {
     "Z890": ["Core Ultra 200S"],
     "B760": ["Core 12th Gen", "Core 13th Gen", "Core 14th Gen"],
@@ -14,7 +15,8 @@
   "motherboards": {
     "gb-z890-eagle": {
       "name": "Gigabyte Z890 EAGLE WIFI7", "socket": "LGA1851", "chipset": "Z890",
-      "memory_type": "DDR5", "ram_slots": 4, "max_ram_speed_mts": 8800,
+      "memory_type": "DDR5", "ram_slots": 4, "max_ram_speed_mts": 7200,
+      "verified": "max_ram_speed_mts only: gig_z890.pdf p.7 'Support for DDR5 7200/6400/5600 MT/s memory modules' (was 8800, which the manual does not state)",
       "bios_notes": {},
       "qvl": ["CMK32GX5M2B6000C30", "F5-6400J3239G16GX2-TZ5RK"]
     },

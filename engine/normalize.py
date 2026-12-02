@@ -9,18 +9,21 @@ rules engine only ever compares clean values:
     speeds        integer MT/s
     form factors  ATX, mATX, ITX, E-ATX        (PSU: ATX / SFX)
 
-Note: ingest/schemas.py writes sockets as "LGA 1851" (with a space) and board
-form factors as "Micro-ATX" / "Mini-ITX". Those are accepted here and converted.
+Sockets have ONE canonical format everywhere (extraction schema, loaders, rules):
+no spaces and no "Socket" prefix, e.g. LGA1851, AM5. ingest/schemas.py uses
+normalize_socket() from this module. Board form factors from the extractor
+("Micro-ATX" / "Mini-ITX") are accepted here and converted.
 """
 from __future__ import annotations
 
 import re
 
-_SOCKET_RE = re.compile(r"^\s*(FCLGA|LGA|AM)\s*-?\s*(\d{1,4})\s*$", re.IGNORECASE)
+_SOCKET_RE = re.compile(r"^\s*(?:socket\s+)?(FCLGA|LGA|AM)\s*-?\s*(\d{1,4})(?:\s+socket)?\s*$", re.IGNORECASE)
 
 
 def normalize_socket(raw: str) -> str:
-    """'LGA 1851', 'lga-1851', 'FCLGA1851' -> 'LGA1851'; ' am5 ' -> 'AM5'."""
+    """'LGA 1851', 'lga-1851', 'FCLGA1851', 'Socket LGA1851' -> 'LGA1851';
+    ' am5 ', 'Socket AM5', 'AM5 socket' -> 'AM5'."""
     m = _SOCKET_RE.match(str(raw))
     if not m:
         raise ValueError(f"Unrecognized socket: {raw!r}")

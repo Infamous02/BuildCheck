@@ -49,8 +49,8 @@ def make_pdf(path, pages):
 
 # ---------------------------------------------------------------- normalizers
 @pytest.mark.parametrize("raw, expected", [
-    ("LGA1851", "LGA 1851"), ("lga 1851", "LGA 1851"), ("FCLGA1700", "LGA 1700"),
-    ("LGA-1700", "LGA 1700"), ("am5", "AM5"), (" AM4 ", "AM4"),
+    ("LGA1851", "LGA1851"), ("lga 1851", "LGA1851"), ("FCLGA1700", "LGA1700"),
+    ("LGA-1700", "LGA1700"), ("am5", "AM5"), (" AM4 ", "AM4"),
 ])
 def test_normalize_socket(raw, expected):
     assert normalize_socket(raw) == expected
@@ -84,7 +84,7 @@ def test_parse_speed_mts_rejects_missing_number():
 # ---------------------------------------------------------------- schemas
 def test_motherboard_record_normalizes_values():
     b = board(socket=src("lga1851"), memory_type=src("ddr5 sdram"))
-    assert b.socket.value == "LGA 1851"
+    assert b.socket.value == "LGA1851"
     assert b.memory_type.value == "DDR5"
 
 

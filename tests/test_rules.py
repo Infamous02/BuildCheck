@@ -247,9 +247,41 @@ def test_parse_speed(raw):
 @pytest.mark.parametrize("raw, expected", [
     ("LGA1851", "LGA1851"), ("lga 1851", "LGA1851"), ("LGA 1851", "LGA1851"), ("FCLGA1700", "LGA1700"),
     ("lga-1700", "LGA1700"), ("am5", "AM5"), (" AM4 ", "AM4"),
+    ("Socket AM5", "AM5"), ("socket LGA1851", "LGA1851"), ("Socket LGA 1851", "LGA1851"),
+    ("AM5 socket", "AM5"), ("LGA1851 Socket", "LGA1851"),
 ])
 def test_normalize_socket(raw, expected):
     assert normalize_socket(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["LGA1851", "LGA 1851", "lga-1851", "FCLGA1851", "Socket LGA1851"])
+def test_extraction_schema_and_engine_agree_on_socket(raw):
+    """The extractor (ingest/schemas.py) and the loaders/rules must produce the same string."""
+    from ingest.schemas import normalize_socket as schema_normalize
+    assert schema_normalize(raw) == normalize_socket(raw) == "LGA1851"
+
+
+@pytest.mark.parametrize("cpu_socket, board_socket", [
+    ("LGA1851", "LGA 1851"), ("lga 1851", "LGA1851"), ("AM5", "Socket AM5"), ("am5", "AM5"),
+])
+def test_r01_compares_normalized_sockets(good_build, cpu, board, cpu_socket, board_socket):
+    b = replace(good_build, cpu=replace(cpu, socket=cpu_socket), board=replace(board, socket=board_socket))
+    assert results(b)["R01"].status == PASS
+
+
+def test_r01_still_fails_real_mismatch(good_build, cpu):
+    assert results(replace(good_build, cpu=replace(cpu, socket="Socket AM5")))["R01"].status == FAIL
+
+
+def test_r13_compares_normalized_sockets(good_build, cpu, air_cooler):
+    b = replace(good_build, cpu=replace(cpu, socket="LGA 1851"),
+                cooler=replace(air_cooler, sockets=["Socket LGA1851", "AM5"]))
+    assert results(b)["R13"].status == PASS
+
+
+def test_r01_missing_socket_warns(good_build, cpu, board):
+    b = replace(good_build, cpu=replace(cpu, socket=None), board=replace(board, socket=None))
+    assert results(b)["R01"].status == WARN
 
 
 def test_normalize_socket_rejects_garbage():

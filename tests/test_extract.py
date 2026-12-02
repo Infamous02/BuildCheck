@@ -52,7 +52,7 @@ def test_deterministic_reads_all_spec_fields():
     b = res.record.data
     assert b.manufacturer.value == "Gigabyte"
     assert b.model.value == "Z890 EAGLE WIFI7 PLUS"
-    assert b.socket.value == "LGA 1851"           # normalized by schemas.py
+    assert b.socket.value == "LGA1851"           # normalized by schemas.py
     assert b.chipset.value == "Z890"
     assert b.form_factor.value == "ATX"
     assert b.memory_type.value == "DDR5"
@@ -120,7 +120,7 @@ def test_llm_failure_keeps_deterministic_results():
             raise ConnectionError("LM Studio server not running")
     doc = make_doc(COVER, SPECS)
     res = extract_motherboard(doc, "hybrid", client=Broken(), pages=[2])
-    assert res.record.data.socket.value == "LGA 1851"
+    assert res.record.data.socket.value == "LGA1851"
     assert any("LLM step failed" in p for p in res.problems)
 
 
@@ -159,7 +159,7 @@ def test_real_z890_manual_deterministic():
     doc = ParsedDocument.from_json(REAL)
     res = extract_motherboard(doc, "deterministic")
     b = res.record.data
-    assert b.socket.value == "LGA 1851"
+    assert b.socket.value == "LGA1851"
     assert b.chipset.value == "Z890"
     assert b.form_factor.value == "ATX"
     assert b.memory_type.value == "DDR5"

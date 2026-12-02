@@ -74,3 +74,11 @@ def test_psu_without_headroom_warns(parts):
                           ram="corsair-6000", gpu="rtx5090", psu="rm850e")
     assert s["PSU capacity"] == WARN
     assert s["GPU PSU recommendation"] == WARN
+
+
+def test_z890_eagle_max_speed_matches_manual(parts):
+    # gig_z890.pdf p.7: "Support for DDR5 7200/6400/5600 MT/s memory modules" (was wrongly 8800)
+    assert parts["motherboards"]["gb-z890-eagle"]["max_ram_speed_mts"] == 7200
+    overall, s = statuses(parts, cpu="ultra7-265k", board="gb-z890-eagle",
+                          ram="gskill-8000", gpu="rtx5070", psu="rm850e")
+    assert s["RAM speed"] == WARN

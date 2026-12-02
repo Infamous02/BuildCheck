@@ -19,6 +19,8 @@ from typing import Generic, Literal, Optional, TypeVar, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from engine.normalize import normalize_socket  # re-exported; one socket format project-wide
+
 T = TypeVar("T")
 
 MemoryType = Literal["DDR4", "DDR5"]
@@ -66,19 +68,10 @@ class Sourced(BaseModel, Generic[T]):
 # rules engine only ever compares clean values.
 # ---------------------------------------------------------------------------
 
-_SOCKET_RE = re.compile(r"^\s*(LGA|AM|FCLGA)\s*-?\s*(\d{1,4})\s*$", re.IGNORECASE)
-
-
-def normalize_socket(raw: str) -> str:
-    """'LGA1851', 'lga 1851', 'FCLGA1851' -> 'LGA 1851'; 'am5' -> 'AM5'."""
-    m = _SOCKET_RE.match(raw)
-    if not m:
-        raise ValueError(f"Unrecognized socket format: {raw!r}")
-    family, number = m.group(1).upper(), m.group(2)
-    if family in ("LGA", "FCLGA"):
-        return f"LGA {number}"
-    return f"AM{number}"
-
+# One canonical socket format for the whole project (LGA1851, AM5: no spaces, no
+# "Socket" prefix). The rules engine compares these values, so the extractor uses
+# the same function as the database loaders.
+# normalize_socket is imported from engine.normalize at the top of this file.
 
 def normalize_memory_type(raw: str) -> str:
     """'ddr5', 'DDR5 SDRAM', 'DDR-5' -> 'DDR5'."""

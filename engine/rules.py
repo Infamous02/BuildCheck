@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from engine.models import Build
+from engine.normalize import normalize_socket
 
 PASS, WARN, FAIL, SKIP = "PASS", "WARN", "FAIL", "SKIP"
 
@@ -83,6 +84,18 @@ def compare_bios(a: str | None, b: str | None) -> int | None:
     return (ka > kb) - (ka < kb)
 
 
+def same_socket(a: str | None, b: str | None) -> bool:
+    """Compare sockets in canonical form, so 'LGA 1851' == 'LGA1851' and 'Socket AM5' == 'AM5'."""
+    return a is not None and b is not None and canon_socket(a) == canon_socket(b)
+
+
+def canon_socket(raw: str) -> str:
+    try:
+        return normalize_socket(raw)
+    except ValueError:
+        return str(raw).strip().upper()
+
+
 def effective_mem_speed(b: Build) -> int:
     return min(b.kit.speed, b.board.max_mem_speed, b.cpu.max_mem_speed)
 
@@ -99,7 +112,9 @@ def recommended_psu_w(b: Build) -> int:
 
 @rule("R01", "CPU socket matches board")
 def r01_socket(b: Build):
-    if b.cpu.socket == b.board.socket:
+    if b.cpu.socket is None or b.board.socket is None:
+        raise TypeError("socket missing")
+    if same_socket(b.cpu.socket, b.board.socket):
         return PASS, f"CPU and board are both {b.cpu.socket}"
     return FAIL, f"CPU socket {b.cpu.socket} does not match board socket {b.board.socket}"
 
@@ -213,7 +228,7 @@ def r12_display(b: Build):
 def r13_cooler_socket(b: Build):
     if b.cooler is None:
         return SKIP, "No aftermarket cooler (stock cooler)"
-    if b.cpu.socket in b.cooler.sockets:
+    if any(same_socket(b.cpu.socket, s) for s in b.cooler.sockets):
         return PASS, f"Cooler supports {b.cpu.socket}"
     return FAIL, f"Cooler does not support {b.cpu.socket} (supports {', '.join(b.cooler.sockets)})"
 
