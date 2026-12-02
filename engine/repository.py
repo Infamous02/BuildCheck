@@ -64,14 +64,53 @@ def load_build(conn, *, cpu: int, board: int, kit: int, case: int, psu: int,
     )
 
 
-def load_saved_build(conn, build_id: int) -> Build:
+# ---------------------------------------------------------------- saved builds
+# A saved build stores part ids only. Results and the quote are recomputed every time
+# it's opened, so they always reflect the current approved data.
+
+BUILD_PARTS = ("cpu", "board", "kit", "gpu", "case", "psu", "cooler")   # load_build() keyword names
+
+
+def save_build(conn, name: str, part_ids: dict) -> int:
+    """part_ids uses load_build()'s names: cpu, board, kit, kit_qty, gpu, case, psu, cooler."""
+    new_id = conn.execute(
+        "INSERT INTO builds (name, cpu_id, board_id, kit_id, kit_qty, gpu_id, case_id, psu_id, cooler_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (name, part_ids.get("cpu"), part_ids.get("board"), part_ids.get("kit"), part_ids.get("kit_qty") or 1,
+         part_ids.get("gpu"), part_ids.get("case"), part_ids.get("psu"), part_ids.get("cooler"))).fetchone()[0]
+    conn.commit()
+    return new_id
+
+
+def _build_row(row: dict) -> dict:
+    """builds table row -> {id, name, created_at, cpu, board, kit, kit_qty, gpu, case, psu, cooler}."""
+    out = {"id": row["id"], "name": row["name"], "created_at": row["created_at"], "kit_qty": row["kit_qty"] or 1}
+    out.update({p: row[f"{p}_id"] for p in BUILD_PARTS})
+    return out
+
+
+def get_build(conn, build_id: int) -> dict | None:
     with conn.cursor(row_factory=dict_row) as cur:
         row = cur.execute("SELECT * FROM builds WHERE id = %s", (build_id,)).fetchone()
-    if row is None:
+    return _build_row(row) if row else None
+
+
+def list_builds(conn) -> list[dict]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        rows = cur.execute("SELECT * FROM builds ORDER BY created_at DESC, id DESC").fetchall()
+    return [_build_row(r) for r in rows]
+
+
+def build_part_ids(saved: dict) -> dict:
+    """A get_build() dict -> keyword arguments for load_build()."""
+    return {p: saved[p] for p in BUILD_PARTS + ("kit_qty",)}
+
+
+def load_saved_build(conn, build_id: int) -> Build:
+    saved = get_build(conn, build_id)
+    if saved is None:
         raise PartNotApproved(f"builds id {build_id} does not exist")
-    return load_build(conn, cpu=row["cpu_id"], board=row["board_id"], kit=row["kit_id"],
-                      kit_qty=row["kit_qty"] or 1, gpu=row["gpu_id"], case=row["case_id"],
-                      psu=row["psu_id"], cooler=row["cooler_id"])
+    return load_build(conn, **build_part_ids(saved))
 
 
 def list_parts(conn, table: str) -> list[tuple]:
