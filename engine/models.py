@@ -18,6 +18,7 @@ class Cpu:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -38,6 +39,7 @@ class Motherboard:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -53,6 +55,7 @@ class MemoryKit:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -67,6 +70,7 @@ class Gpu:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -82,6 +86,7 @@ class Case:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -96,6 +101,7 @@ class Psu:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -110,6 +116,7 @@ class Cooler:
     source_url: str | None = None
     review_status: str = "approved"
     price_usd: Decimal | None = None
+    evidence: dict | None = None      # {column: {page, evidence, confidence}} for extracted rows
 
 
 @dataclass
@@ -119,6 +126,7 @@ class BoardCpuSupport:
     min_bios: str | None = None       # None = works on the shipped BIOS
     source_url: str | None = None
     review_status: str = "approved"
+    evidence: dict | None = None
 
 
 @dataclass

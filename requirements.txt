@@ -4,3 +4,8 @@ pytest
 lmstudio
 psycopg[binary]
 python-dotenv
+fastapi
+uvicorn
+jinja2
+python-multipart
+httpx

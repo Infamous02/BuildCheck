@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ build_name or "Builder" }}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{{ build_name or "Build a PC" }}</h1>
+  <p>Pick parts and every compatibility rule re-runs. Each verdict cites the document it came from.</p>
+</hgroup>
+
+<div class="builder">
+  <form id="build-form" hx-post="/check" hx-trigger="load, change" hx-target="#results">
+    {% for name, rows in options.items() %}
+    <label>
+      {{ LABELS[name] }}
+      {% if name == "kit" %}
+      <div class="kit-row">
+      {% endif %}
+      <select name="{{ name }}">
+        <option value="">{{ optional.get(name, "Select…") }}</option>
+        {% for p in rows %}
+        <option value="{{ p.id }}" {% if sel.get(name) == p.id %}selected{% endif %}>
+          {{ p.brand }} {{ p.model }}{% if p.price_usd is not none %} ({{ p.price_usd | usd }}){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      {% if name == "kit" %}
+        <select name="kit_qty" aria-label="Kit quantity" class="qty">
+          {% for q in range(1, 5) %}
+          <option value="{{ q }}" {% if sel.get("kit_qty", 1) == q %}selected{% endif %}>× {{ q }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </label>
+    {% endfor %}
+
+    <fieldset role="group">
+      <input name="name" placeholder="Build name" value="{{ build_name }}" aria-label="Build name">
+      <button type="submit" formaction="/builds" formmethod="post">Save build</button>
+    </fieldset>
+    <button type="submit" class="secondary" formaction="/quote" formmethod="post" formtarget="_blank">View quote</button>
+  </form>
+
+  <section id="results" aria-live="polite">
+    <p aria-busy="true">Checking…</p>
+  </section>
+</div>
+{% endblock %}

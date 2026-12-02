@@ -135,3 +135,12 @@ def set_review_status(conn, table: str, part_id: int, status: str) -> tuple | No
 def get_settings(conn) -> dict[str, str]:
     """Business settings (labor fee, tax rate, name, email, quote validity) as strings."""
     return dict(conn.execute("SELECT key, value FROM settings").fetchall())
+
+
+def list_options(conn, table: str) -> list[dict]:
+    """Approved parts for a picker (all columns). Never needs_review or rejected rows."""
+    if table not in PART_TABLES:
+        raise ValueError(f"unknown table {table!r}")
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(sql.SQL("SELECT * FROM {} WHERE review_status = 'approved' ORDER BY brand, model, id")
+                           .format(sql.Identifier(table))).fetchall()

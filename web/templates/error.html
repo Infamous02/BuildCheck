@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<article class="error-box">
+  <h2>{{ title }}</h2>
+  <p>{{ message }}</p>
+  {% if hint %}<p><small>{{ hint }}</small></p>{% endif %}
+  <p><a href="/">Back to the builder</a></p>
+</article>
+{% endblock %}

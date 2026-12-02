@@ -1,0 +1,204 @@
+"""BuildCheck web app: builder, saved builds, quotes and the review queue.
+
+    py -m uvicorn web.app:app --reload        then open http://127.0.0.1:8000
+
+The web layer only gathers form input and renders templates. Compatibility comes from
+engine.checker, quotes from engine.quote, checklists from engine.checklist and
+citations from engine.sources: the same code the CLI uses.
+"""
+from __future__ import annotations
+
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import quote as urlquote
+
+import psycopg
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from psycopg import sql
+
+from db.connection import get_conn
+from engine.checker import check, summary
+from engine.checklist import checklist
+from engine.quote import build_quote
+from engine.repository import (PartNotApproved, build_part_ids, get_build, get_settings, list_options,
+                               load_build, save_build)
+from engine.rules import FAIL, PASS, SKIP, WARN
+from engine.sources import rule_sources
+
+WEB_DIR = Path(__file__).resolve().parent
+MANUALS_DIR = WEB_DIR.parent / "data" / "raw"      # local manufacturer PDFs, served for citations
+
+app = FastAPI(title="BuildCheck")
+app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+if MANUALS_DIR.is_dir():
+    app.mount("/manuals", StaticFiles(directory=MANUALS_DIR), name="manuals")
+templates = Jinja2Templates(directory=WEB_DIR / "templates")
+
+# form field -> part table, in dropdown order
+PICKERS = {"cpu": "cpus", "board": "motherboards", "kit": "memory_kits", "gpu": "gpus",
+           "case": "cases", "psu": "psus", "cooler": "coolers"}
+LABELS = {"cpu": "CPU", "board": "Motherboard", "kit": "RAM kit", "gpu": "GPU", "case": "Case",
+          "psu": "PSU", "cooler": "Cooler"}
+OPTIONAL = {"gpu": "None (integrated graphics)", "cooler": "Stock / None"}
+REQUIRED = ("cpu", "board", "kit", "case", "psu")
+STATUS_ORDER = {FAIL: 0, WARN: 1, PASS: 2, SKIP: 3}
+
+
+# ---------------------------------------------------------------- template helpers
+
+def usd(value) -> str:
+    return "" if value is None else f"${Decimal(value):,.2f}"
+
+
+def doc_url(document: str | None, page: int | None = None) -> str | None:
+    """Link for a source document: the URL itself, or the local copy in data/raw/."""
+    if not document:
+        return None
+    anchor = f"#page={page}" if page else ""
+    if document.startswith(("http://", "https://")):
+        return document + anchor
+    if (MANUALS_DIR / document).is_file():
+        return f"/manuals/{urlquote(document)}{anchor}"
+    return None
+
+
+templates.env.filters["usd"] = usd
+templates.env.globals["doc_url"] = doc_url
+templates.env.globals["LABELS"] = LABELS
+
+
+def nav_review_count(conn) -> int | None:
+    return None      # the review queue fills this in
+
+
+def render(request: Request, conn, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
+    if conn is not None:
+        ctx.setdefault("review_count", nav_review_count(conn))
+    return templates.TemplateResponse(request, name, ctx, status_code=status_code)
+
+
+def error_page(request: Request, conn, status_code: int, title: str, message: str, hint: str | None = None):
+    return render(request, conn, "error.html", status_code=status_code, title=title, message=message, hint=hint)
+
+
+# ---------------------------------------------------------------- database + errors
+
+class DatabaseUnavailable(Exception):
+    pass
+
+
+def get_db():
+    try:
+        conn = get_conn()
+    except SystemExit as e:                       # DATABASE_URL not set
+        raise DatabaseUnavailable(str(e))
+    except psycopg.OperationalError as e:
+        raise DatabaseUnavailable(f"Could not connect to Postgres: {e}")
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+@app.exception_handler(DatabaseUnavailable)
+async def _db_unavailable(request: Request, exc: DatabaseUnavailable):
+    return error_page(request, None, 503, "Database unavailable", str(exc),
+                      "Check that PostgreSQL is running and DATABASE_URL in .env is correct.")
+
+
+@app.exception_handler(psycopg.Error)
+async def _db_error(request: Request, exc: psycopg.Error):
+    first_line = (str(exc).splitlines() or [""])[0]
+    return error_page(request, None, 500, "Database error", f"{type(exc).__name__}: {first_line}",
+                      "If a column or table is missing, run `py -m db.migrate`.")
+
+
+# ---------------------------------------------------------------- builder
+
+def parse_selection(form) -> dict:
+    """Form fields -> load_build() keyword arguments. Blank selects become None."""
+    sel: dict = {}
+    for name in PICKERS:
+        raw = str(form.get(name) or "").strip()
+        sel[name] = int(raw) if raw.isdigit() else None
+    qty = str(form.get("kit_qty") or "1").strip()
+    sel["kit_qty"] = min(max(int(qty), 1), 4) if qty.isdigit() else 1
+    return sel
+
+
+def selection_total(conn, sel: dict) -> Decimal:
+    """Price of whatever is picked so far (partial builds included)."""
+    total = Decimal(0)
+    for name, table in PICKERS.items():
+        if sel.get(name) is None:
+            continue
+        row = conn.execute(sql.SQL("SELECT price_usd FROM {} WHERE id = %s").format(sql.Identifier(table)),
+                           (sel[name],)).fetchone()
+        if row and row[0] is not None:
+            total += row[0] * (sel["kit_qty"] if name == "kit" else 1)
+    return total
+
+
+def evaluate(conn, sel: dict) -> dict:
+    """Run the engine on a selection: everything the results partial and the quote page need."""
+    missing = [LABELS[n] for n in REQUIRED if sel.get(n) is None]
+    if missing:
+        return {"missing": missing, "running_total": selection_total(conn, sel)}
+    try:
+        build = load_build(conn, **sel)
+    except PartNotApproved as e:
+        return {"error": str(e), "running_total": selection_total(conn, sel)}
+    results = check(build)
+    rows = sorted(((r, rule_sources(build, r)) for r in results), key=lambda rs: STATUS_ORDER[rs[0].status])
+    quote = build_quote(build, results, get_settings(conn))
+    return {
+        "build": build,
+        "results": results,
+        "overall": summary(results),
+        "rows": rows,
+        "problems": [rs for rs in rows if rs[0].status in (FAIL, WARN)],
+        "others": [rs for rs in rows if rs[0].status in (PASS, SKIP)],
+        "quote": quote,
+        "running_total": quote.parts_subtotal,
+        "checklist": checklist(build, results),
+    }
+
+
+def builder_page(request: Request, conn, sel: dict | None = None, build_name: str = "", saved_id=None):
+    options = {name: list_options(conn, table) for name, table in PICKERS.items()}
+    return render(request, conn, "builder.html", options=options, optional=OPTIONAL,
+                  sel=sel or {"kit_qty": 1}, build_name=build_name, saved_id=saved_id)
+
+
+@app.get("/", response_class=HTMLResponse)
+def builder(request: Request, conn=Depends(get_db)):
+    return builder_page(request, conn)
+
+
+@app.post("/check", response_class=HTMLResponse)
+async def check_build(request: Request, conn=Depends(get_db)):
+    sel = parse_selection(await request.form())
+    return render(request, conn, "_results.html", **evaluate(conn, sel))
+
+
+@app.post("/builds")
+async def create_build(request: Request, conn=Depends(get_db)):
+    form = await request.form()
+    sel = parse_selection(form)
+    name = str(form.get("name") or "").strip() or "Untitled build"
+    missing = [LABELS[n] for n in REQUIRED if sel[n] is None]
+    if missing:
+        return error_page(request, conn, 400, "Can't save yet", "Select a " + ", ".join(missing) + " first.")
+    build_id = save_build(conn, name, sel)
+    return RedirectResponse(f"/builds/{build_id}", status_code=303)
+
+
+@app.get("/builds/{build_id}", response_class=HTMLResponse)
+def open_build(request: Request, build_id: int, conn=Depends(get_db)):
+    saved = get_build(conn, build_id)
+    if saved is None:
+        return error_page(request, conn, 404, "Build not found", f"There is no saved build with id {build_id}.")
+    return builder_page(request, conn, sel=build_part_ids(saved), build_name=saved["name"] or "", saved_id=build_id)
